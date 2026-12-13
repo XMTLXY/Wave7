@@ -1,4 +1,4 @@
-# Builds Wave7 from castLabs Electron 22 (Widevine build) + the app folder, and with
+# Builds Wave7 from castLabs Electron 44 (Widevine build) + the app folder, and with
 # -Release also the downloads: release\Wave7-Setup-<version>-x64.exe (installer) and
 # Wave7-Portable-<version>-x64.exe.
 # Works on Windows PowerShell 2.0 (stock Windows 7); needs the .NET Framework 4.5+ compiler
@@ -8,7 +8,9 @@
 #   powershell -ExecutionPolicy Bypass -File build.ps1 -Release     # + release\ downloads
 #   ... -Release -ReleaseDir ..\Releases                             # downloads somewhere else
 #   powershell -ExecutionPolicy Bypass -File build.ps1 -Sign        # + sign with YOUR castLabs account
-#   powershell -ExecutionPolicy Bypass -File build.ps1 -Arch ia32   # 32-bit Windows
+#
+# 64-bit only: castLabs Electron 44 has no 32-bit Windows build. It's built for Windows 10+;
+# on Windows 7/8 Wave7 runs through VxKex's loader (see app\main.js).
 #
 # Builds are never signed unless you ask (-Sign), and a signed build is never packaged:
 # a VMP signature belongs to the castLabs account that made it, so every user signs their
@@ -18,8 +20,9 @@ param([string]$Arch = "x64", [switch]$Release, [switch]$Sign, [string]$ReleaseDi
 $ErrorActionPreference = "Stop"
 if ($Release -and $Sign) { throw "-Release and -Sign can't be combined: a release must not carry your own castLabs signature." }
 
+if ($Arch -ne "x64") { throw "Only -Arch x64 is supported: castLabs Electron 44 has no 32-bit Windows build." }
 $root    = Split-Path -Parent $MyInvocation.MyCommand.Definition
-$electron = "v22.3.27+wvcus"
+$electron = "v44.11.6+wvcus"
 $zipName = "electron-$electron-win32-$Arch.zip"
 $base    = "https://github.com/castlabs/electron-releases/releases/download/" + [Uri]::EscapeDataString($electron) + "/"
 $vendor  = Join-Path $root "vendor"
@@ -124,10 +127,11 @@ Rename-Item (Join-Path $outDir "electron.exe") "Wave7.exe"
   "CompanyName=XMTLXY" "FileDescription=Wave7" "FileVersion=$version" "InternalName=Wave7" `
   "LegalCopyright=Copyright 2026 XMTLXY" "OriginalFilename=Wave7.exe" "ProductName=Wave7" "ProductVersion=$version" | Show
 if ($LASTEXITCODE -ne 0) { throw "Setting Wave7's icon and name failed." }
-# Widevine looks for the VMP signature next to the exe by name, so it follows the rename.
-# This is castLabs' public development signature (made for the unmodified exe); every user
-# replaces it with their own through "Wave7 DRM Setup", which signs the exe as built.
-Rename-Item (Join-Path $outDir "electron.exe.sig") "Wave7.exe.sig"
+# Widevine looks for the VMP signature next to the exe by name (Wave7.exe.sig). castLabs
+# Electron 44 ships none (older versions shipped a public development one); every user makes
+# their own with "Wave7 DRM Setup", which signs the exe as built.
+$devSig = Join-Path $outDir "electron.exe.sig"
+if (Test-Path $devSig) { Rename-Item $devSig "Wave7.exe.sig" }
 $res = Join-Path $outDir "resources"
 $defaultApp = Join-Path $res "default_app.asar"
 if (Test-Path $defaultApp) { Remove-Item $defaultApp }
@@ -176,13 +180,19 @@ Write-Host "Built: $outDir\Wave7.exe"
 
 # ---- downloads ----
 if ($Release) {
-  # Belt and braces: the packaged signature must be castLabs' development one from the zip.
-  $tmp = Join-Path $objDir "sigcheck"
-  if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
-  New-Item -ItemType Directory -Force $tmp | Out-Null
-  $shell.NameSpace($tmp).CopyHere($shell.NameSpace($zipPath).ParseName("electron.exe.sig"), 0x14)
-  if ((Sha256 (Join-Path $tmp "electron.exe.sig")) -ne (Sha256 (Join-Path $outDir "Wave7.exe.sig"))) {
-    throw "Wave7.exe.sig isn't castLabs' original; refusing to package a personally signed build."
+  # Belt and braces: a release must not carry a personal signature. Any Wave7.exe.sig must be
+  # castLabs' public development one from the zip (Electron 44's zip has none, so then none).
+  $packedSig = Join-Path $outDir "Wave7.exe.sig"
+  $zipSig = $shell.NameSpace($zipPath).ParseName("electron.exe.sig")
+  if (Test-Path $packedSig) {
+    if (-not $zipSig) { throw "Wave7.exe.sig isn't castLabs' original; refusing to package a personally signed build." }
+    $tmp = Join-Path $objDir "sigcheck"
+    if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
+    New-Item -ItemType Directory -Force $tmp | Out-Null
+    $shell.NameSpace($tmp).CopyHere($zipSig, 0x14)
+    if ((Sha256 (Join-Path $tmp "electron.exe.sig")) -ne (Sha256 $packedSig)) {
+      throw "Wave7.exe.sig isn't castLabs' original; refusing to package a personally signed build."
+    }
   }
 
   $relDir = $ReleaseDir

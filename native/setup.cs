@@ -257,6 +257,7 @@ static class Setup
         string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppName + @"\Portable");
         string dir = Path.Combine(root, head.Version + "-" + new FileInfo(SelfPath()).Length.ToString("x"));
         string doneMark = Path.Combine(dir, ".unpacked");
+        if (!CheckVxKex(null)) return 1;
         if (!File.Exists(doneMark))
         {
             var form = new UnpackForm(offset, dir, head.Version);
@@ -274,13 +275,39 @@ static class Setup
     }
 
     // Starts Wave7 without any Windows compatibility mode this program may have been given
-    // (__COMPAT_LAYER is inherited by child processes): in "Vista" mode Wave7 didn't see
-    // Windows 7, so it skipped VxKex and every song failed with "CDM creation failed".
+    // (__COMPAT_LAYER is inherited by child processes). On Windows 7/8 it goes through VxKex's
+    // loader: Wave7's engine is built for Windows 10 and Windows 7/8 won't start it directly.
     static void StartWave7(string dir, string args)
     {
-        var psi = new ProcessStartInfo(Path.Combine(dir, ExeName), args) { WorkingDirectory = dir, UseShellExecute = false };
+        string exe = Path.Combine(dir, ExeName);
+        bool viaLoader = OldWindows() && File.Exists(VxKexLoader());
+        var psi = viaLoader
+            ? new ProcessStartInfo(VxKexLoader(), Quote(exe) + (args.Length > 0 ? " " + args : ""))
+            : new ProcessStartInfo(exe, args);
+        psi.WorkingDirectory = dir;
+        psi.UseShellExecute = false;
         psi.EnvironmentVariables.Remove("__COMPAT_LAYER");
         Process.Start(psi);
+    }
+
+    static string Quote(string s) { return "\"" + s + "\""; }
+
+    static string VxKexLoader()
+    {
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"VxKex\VxKexLdr.exe");
+    }
+
+    // On Windows 7/8 without VxKex, Wave7 can't start: say so (with a link) and return false.
+    static bool CheckVxKex(IWin32Window owner)
+    {
+        if (!OldWindows() || File.Exists(VxKexLoader())) return true;
+        if (MessageBox.Show(owner,
+                "Wave7 needs VxKex on Windows 7, 8 and 8.1.\n\nVxKex is a free add-on that gives older Windows the newer "
+                + "functions Wave7 uses. Install it first (Windows 8 / 8.1: VxKex-NEXT), then run this again.\n\n"
+                + "Open the VxKex download page now?",
+                AppName, MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+            Process.Start("https://github.com/i486/vxkex");
+        return false;
     }
 
     sealed class UnpackForm : Form
@@ -339,10 +366,9 @@ static class Setup
             @"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\" + AppName + ".lnk");
     }
 
-    // Windows 7, 8 and 8.1 let a program pin itself ("taskbarpin" verb); Windows 10 and 11
-    // don't. Their version number is read from the registry, because Windows tells programs
-    // without a compatibility manifest that it is 8 (6.2).
-    static bool TaskbarPinSupported()
+    // Windows 7, 8 or 8.1 (not 10/11), read from the registry: Windows 10+ has
+    // CurrentMajorVersionNumber, and the reported version can be faked by compatibility modes.
+    static bool OldWindows()
     {
         using (RegistryKey k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion"))
         {
@@ -350,6 +376,9 @@ static class Setup
             return !(major is int && (int)major >= 10);
         }
     }
+
+    // Windows 7, 8 and 8.1 let a program pin itself ("taskbarpin" verb); Windows 10 and 11 don't.
+    static bool TaskbarPinSupported() { return OldWindows(); }
 
     // Asks to close Wave7 if it's running from `dir` (other copies are left alone); false
     // if the user said no. Silent mode closes it without asking.
@@ -412,19 +441,24 @@ static class Setup
         if (startMenu)
         {
             Directory.CreateDirectory(menu);
-            Shortcut(Path.Combine(menu, AppName + ".lnk"), exe, "", dir, blurb, true);
+            AppShortcut(Path.Combine(menu, AppName + ".lnk"), exe, dir, blurb);
             Shortcut(Path.Combine(menu, "Wave7 DRM Setup.lnk"), Path.Combine(dir, DrmScript), "", dir,
-                "One-time setup so Apple Music and Spotify songs can play (castLabs EVS signing)", false);
-            Shortcut(Path.Combine(menu, "Uninstall Wave7.lnk"), uninstaller, "/uninstall", dir, "Remove Wave7", false);
+                "One-time setup so Apple Music and Spotify songs can play (castLabs EVS signing)", false, null);
+            Shortcut(Path.Combine(menu, "Uninstall Wave7.lnk"), uninstaller, "/uninstall", dir, "Remove Wave7", false, null);
         }
-        if (desktop) Shortcut(DesktopShortcut(), exe, "", dir, blurb, true);
+        if (desktop) AppShortcut(DesktopShortcut(), exe, dir, blurb);
         else if (File.Exists(DesktopShortcut())) File.Delete(DesktopShortcut());
-        if (taskbar && !File.Exists(PinnedShortcut()))
+        if (File.Exists(PinnedShortcut()))
+        {
+            // Already pinned (e.g. by an earlier version): rewrite it, so it starts this
+            // version the right way (through VxKex on Windows 7/8).
+            AppShortcut(PinnedShortcut(), exe, dir, blurb);
+        }
+        else if (taskbar)
         {
             // Pinning copies a shortcut into the taskbar; this one (kept in the install
             // folder) carries the AppUserModelID so it merges with the running window.
-            string lnk = Path.Combine(dir, AppName + ".lnk");
-            Shortcut(lnk, exe, "", dir, blurb, true);
+            AppShortcut(Path.Combine(dir, AppName + ".lnk"), exe, dir, blurb);
             ShellVerb(dir, AppName + ".lnk", "taskbarpin");
         }
 
@@ -503,13 +537,24 @@ static class Setup
     [StructLayout(LayoutKind.Explicit, Size = 24)]
     struct PropVariant { [FieldOffset(0)] public ushort Type; [FieldOffset(8)] public IntPtr Value; }
 
-    static void Shortcut(string lnk, string target, string args, string workDir, string description, bool appId)
+    // A shortcut that starts Wave7: on Windows 7/8 through VxKex's loader (Windows 7/8 won't
+    // start Wave7.exe directly), still showing Wave7's own icon.
+    static void AppShortcut(string lnk, string exe, string dir, string description)
+    {
+        if (OldWindows() && File.Exists(VxKexLoader()))
+            Shortcut(lnk, VxKexLoader(), Quote(exe), dir, description, true, exe);
+        else
+            Shortcut(lnk, exe, "", dir, description, true, null);
+    }
+
+    static void Shortcut(string lnk, string target, string args, string workDir, string description, bool appId, string icon)
     {
         var link = (IShellLinkW)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("00021401-0000-0000-C000-000000000046")));
         link.SetPath(target);
         link.SetArguments(args);
         link.SetWorkingDirectory(workDir);
         link.SetDescription(description);
+        if (icon != null) link.SetIconLocation(icon, 0);
         if (appId)
         {
             // PKEY_AppUserModel_ID
@@ -745,6 +790,7 @@ static class Setup
                         Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
+                if (!CheckVxKex(this)) return;   // Windows 7/8: Wave7 can't start without VxKex
                 ShowPage(1);
             }
             else if (page == 1) StartInstall();

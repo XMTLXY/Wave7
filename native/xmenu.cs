@@ -42,6 +42,26 @@ static class XMenu
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hwnd);
     [DllImport("user32.dll")] static extern bool PostMessage(IntPtr hwnd, uint msg, IntPtr w, IntPtr l);
 
+    // The .ico frame nearest `size` (preferring larger ones, scaled down), as an image. The
+    // Wave7 icon's frames are PNG-compressed, which System.Drawing.Icon can't read on older
+    // .NET, so PNG frames are loaded as images directly.
+    static System.Drawing.Image IconImage(string path, int size)
+    {
+        byte[] ico = File.ReadAllBytes(path);
+        int count = BitConverter.ToUInt16(ico, 4), best = -1, bestW = 0;
+        for (int i = 0; i < count; i++)
+        {
+            int w = ico[6 + i * 16]; if (w == 0) w = 256;
+            bool better = best < 0 || (w >= size && (bestW < size || w < bestW)) || (bestW < size && w > bestW);
+            if (better) { best = i; bestW = w; }
+        }
+        int e = 6 + best * 16;
+        int len = BitConverter.ToInt32(ico, e + 8), off = BitConverter.ToInt32(ico, e + 12);
+        if (ico[off] == 0x89 && ico[off + 1] == 'P')   // PNG frame
+            return System.Drawing.Image.FromStream(new MemoryStream(ico, off, len));
+        using (var icon = new System.Drawing.Icon(path, size, size)) return icon.ToBitmap();
+    }
+
     // A plain Windows About box: the app icon, its name in bold, version, description,
     // credit and a link, with OK at the bottom right.
     static void ShowAbout(string[] a)
@@ -61,11 +81,7 @@ static class XMenu
         var picture = new PictureBox { Location = new System.Drawing.Point(20, 20), Size = new System.Drawing.Size(64, 64), SizeMode = PictureBoxSizeMode.Zoom };
         try
         {
-            if (File.Exists(iconPath))
-            {
-                using (var icon = new System.Drawing.Icon(iconPath, 64, 64)) picture.Image = icon.ToBitmap();
-                form.Icon = new System.Drawing.Icon(iconPath, 16, 16);
-            }
+            if (File.Exists(iconPath)) picture.Image = IconImage(iconPath, 64);
         }
         catch (Exception) { /* no icon */ }
         form.ShowIcon = false;

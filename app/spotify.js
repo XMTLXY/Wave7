@@ -25,7 +25,7 @@ function isInternal(url) {
 }
 
 class SpotifyService {
-  // opts: { log, userAgent, preload, quitting, onPageError(message) }
+  // opts: { log, userAgent, preload, quitting, onPageError(message), closeQuits(), quit(), zoomLevel() }
   constructor(opts) {
     this.opts = opts;
     this.window = null;
@@ -61,11 +61,15 @@ class SpotifyService {
         if (this.opts.onPageError) this.opts.onPageError(message);
       }
     });
-    // Like the Apple player, it only hides: it has to stay alive to keep playing.
+    // Like the Apple player, it only hides (it has to stay alive to keep playing), unless it's
+    // the shown web player and closing is set to quit Wave7.
     win.on('close', (event) => {
-      if (!this.opts.quitting()) { event.preventDefault(); win.hide(); }
+      if (this.opts.quitting()) return;
+      event.preventDefault();
+      if (this.opts.closeQuits && this.opts.closeQuits()) this.opts.quit(); else win.hide();
     });
     win.on('closed', () => { this.window = null; });
+    if (this.opts.zoomLevel) win.webContents.on('did-finish-load', () => win.webContents.setZoomLevel(this.opts.zoomLevel()));
     win.loadURL(START_URL);
     this.window = win;
     return win;

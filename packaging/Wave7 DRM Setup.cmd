@@ -5,7 +5,14 @@ rem signature". castLabs (who make the Electron build Wave7 runs on) give these 
 rem this creates your own castLabs EVS account (or signs in to it) and signs Wave7.exe.
 setlocal
 title Wave7 DRM Setup
-set "APPDIR=%~dp0."
+rem This script's folder without the trailing backslash. Not "%~dp0." : Wave7 started as
+rem "...\Wave7\.\Wave7.exe" crashes or hangs under VxKex on Windows 7.
+set "APPDIR=%~dp0"
+set "APPDIR=%APPDIR:~0,-1%"
+rem How to start Wave7.exe: Windows 7/8 (version 6.x) only start it through VxKex's loader.
+set "WAVE7="%APPDIR%\Wave7.exe""
+set "VXKEXLDR=%ProgramFiles%\VxKex\VxKexLdr.exe"
+ver | findstr /r /c:"Version 6\." >nul && if exist "%VXKEXLDR%" set "WAVE7="%VXKEXLDR%" "%APPDIR%\Wave7.exe""
 cls
 echo ================================================================
 echo   Wave7 DRM Setup
@@ -138,7 +145,7 @@ rem running Wave7 fully (like tray, Quit), then this copy is started.
 tasklist /fi "imagename eq Wave7.exe" 2>nul | find /i "Wave7.exe" >nul
 if errorlevel 1 goto startapp
 echo  Restarting Wave7 so the signature takes effect...
-"%APPDIR%\Wave7.exe" --quit
+%WAVE7% --quit
 set /a WAITED=0
 :waitquit
 tasklist /fi "imagename eq Wave7.exe" 2>nul | find /i "Wave7.exe" >nul
@@ -149,17 +156,21 @@ set /a WAITED+=1
 goto waitquit
 
 :stillopen
-echo.
-echo  Wave7 didn't close by itself. Quit it fully (right-click its tray
-echo  icon by the clock, then Quit) and start it again; the signature
-echo  takes effect then.
-echo.
-pause
-exit /b 0
+rem It didn't close in 15 seconds (e.g. a crashed copy held open by Windows' "stopped
+rem working" dialog): close it by force, then start it as normal.
+echo  Wave7 didn't close by itself; closing it...
+taskkill /f /t /im Wave7.exe >nul 2>&1
+timeout /t 2 /nobreak >nul
+goto startapp
 
 :startapp
 echo  Starting Wave7...
-start "" "%APPDIR%\Wave7.exe"
+rem Started through WMI rather than "start": a Wave7 started from this window attaches to its
+rem console, which then stays open (blank) for as long as Wave7 runs.
+set "W7CMD=%WAVE7%"
+set "W7DIR=%APPDIR%"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "exit ([wmiclass]'Win32_Process').Create($env:W7CMD, $env:W7DIR, $null).ReturnValue" >nul 2>&1
+if errorlevel 1 start "" %WAVE7%
 echo.
 echo  All set. This window closes in a few seconds.
 timeout /t 5 >nul

@@ -28,34 +28,32 @@ const { SpotifyService } = require('./spotify');
 const QUIT_FLAG = '--quit';
 const QUIT_ONLY = process.argv.includes(QUIT_FLAG);
 
-// Windows 7: the Widevine module that can still be found for Windows 7 (Supermium's) needs
-// Windows 10 functions, which the VxKex compatibility layer supplies; without it every song
-// fails with "CDM creation failed". When VxKex is installed, start again through its loader
-// (no settings or administrator rights needed). --vxkex marks the second start.
+// Windows 7, 8 and 8.1: this engine (castLabs Electron 44, Chromium 152) is built for Windows
+// 10+, so Windows 7/8 only start Wave7.exe through the VxKex compatibility layer's loader
+// (VxKexLdr.exe), which also supplies the Windows 10 functions Widevine needs. Shortcuts,
+// Setup, the Portable and DRM Setup start it that way; when Wave7 restarts itself it must too.
+const OLD_WINDOWS = process.platform === 'win32' && /^6\.[123]\./.test(os.release());
 const IS_WIN7 = process.platform === 'win32' && /^6\.1\./.test(os.release());
 const VXKEX_LOADER = path.join(process.env.ProgramFiles || 'C:\\Program Files', 'VxKex', 'VxKexLdr.exe');
-const VXKEX_FLAG = '--vxkex';
-if (IS_WIN7 && !QUIT_ONLY && !process.argv.includes(VXKEX_FLAG) && fs.existsSync(VXKEX_LOADER)) {
-  spawn(VXKEX_LOADER, [process.execPath, ...process.argv.slice(1), VXKEX_FLAG], { detached: true, stdio: 'ignore' }).unref();
-  process.exit(0);
-}
+const VXKEX_FLAG = '--vxkex';   // older shortcuts passed it; ignored now
 
 const PLAYER_URL = 'https://music.apple.com/';
 const PARTITION = 'persist:applemusic';
 // Looks for the Look menu: the WMP 12 look, or the service's own web player.
 const THEMES = { wmp: 'Windows Media Player 12' };
 
-// Apple's web player turns away old Chromium versions, so present as a current Chrome.
+// Present as Chrome on Windows 10, with this engine's real Chrome version (152 for Electron
+// 44), so Apple's and Spotify's web players accept it on Windows 7 too.
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
-  '(KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
+  `(KHTML, like Gecko) Chrome/${process.versions.chrome.split('.')[0]}.0.0.0 Safari/537.36`;
 
 // Hosts the player window may navigate to (player, Apple ID sign-in, artwork CDN).
 const INTERNAL_HOSTS = ['apple.com', 'icloud.com', 'mzstatic.com', 'apple-cloudkit.com'];
 
 // HardwareMediaKeyHandling: we register the media keys ourselves; stop Chromium grabbing them.
-// UserAgentClientHint: the Sec-CH-UA headers would still say Chromium 108, contradicting
-// USER_AGENT, and Apple's sign-in rejects the mismatch.
+// UserAgentClientHint: the Sec-CH-UA headers would report Windows 7, contradicting
+// USER_AGENT, and Apple's sign-in rejected such mismatches.
 app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling,UserAgentClientHint');
 // Playback is started from the UI window, not by a click inside the hidden player page.
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
@@ -66,7 +64,10 @@ let tray = null;
 let quitting = false;
 // mode: 'custom' shows our UI with the player hidden; 'web' shows Apple's web player itself.
 // service: 'apple' or 'spotify'.
-let settings = { mode: 'custom', service: 'apple' };
+// Defaults for a first start: the service's own web player (mode 'web'); Look → Windows
+// Media Player 12 switches to the WMP look. Every choice is saved in settings.json and kept
+// across restarts (mode, service, closeAction, zoom).
+let settings = { mode: 'web', service: 'apple' };
 let lastPlayerStatus = { ready: false, authorized: false };
 let spotify = null;
 const SERVICES = { apple: 'Apple Music', spotify: 'Spotify' };
@@ -92,8 +93,9 @@ function writeJson(file, value) {
   try { fs.writeFileSync(file, JSON.stringify(value)); } catch (err) { log('write failed', file, err.message); }
 }
 
-// Google's component updater no longer serves Widevine to Chromium 108 on Windows 7,
-// so borrow the newest CDM from a Chromium-based browser that is installed alongside.
+// Fallback only: castLabs' component updater normally downloads Widevine itself (it does on
+// Windows 7 too since this engine's Chromium 152). If a Chromium-based browser alongside has
+// a newer CDM than ours, borrow it (Electron 22 needed this on Windows 7).
 function cdmSources() {
   const local = process.env.LOCALAPPDATA || '';
   const dirs = ['Supermium', 'Google\\Chrome', 'Thorium', 'Chromium']
@@ -445,8 +447,18 @@ function setService(service) {
 function restart() {
   saveWindowState();
   quitting = true;
-  // Without --vxkex, so the new start goes through the VxKex loader again on Windows 7.
-  app.relaunch({ args: process.argv.slice(1).filter((a) => a !== VXKEX_FLAG) });
+  const args = process.argv.slice(1).filter((a) => a !== VXKEX_FLAG && a !== QUIT_FLAG);
+  if (OLD_WINDOWS && fs.existsSync(VXKEX_LOADER)) {
+    // Windows 7/8 can't start Wave7.exe directly (see OLD_WINDOWS): go through the loader,
+    // from a hidden command prompt that first waits two seconds, so this copy has exited and
+    // released the single-instance lock (app.relaunch waits like that by itself).
+    const q = (s) => `"${s}"`;
+    const line = `ping -n 3 127.0.0.1 >nul & start "" ${q(VXKEX_LOADER)} ${[process.execPath, ...args].map(q).join(' ')}`;
+    spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', q(line)],
+      { detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true }).unref();
+  } else {
+    app.relaunch({ args });
+  }
   app.exit(0);
 }
 
@@ -544,7 +556,7 @@ async function drmSetupPrompt() {
 }
 
 // Help > About: a native About box (drawn by native/xmenu.exe) centred on the window, with
-// WMP's icon. Falls back to a plain message box.
+// the Wave7 logo (app/icon.ico). Falls back to a plain message box.
 function showAbout() {
   const name = 'Wave7';
   const description = 'Apple Music and Spotify on Windows 7-11, in the style of Windows Media Player 12.';
@@ -555,7 +567,7 @@ function showAbout() {
     detail: `Version ${app.getVersion()}\n\n${description}\n\n${credit}\n${url}`,
   }).then(() => null);
   if (!fs.existsSync(MENU_HELPER) || !uiWindow) return fallback();
-  const icon = wmpWindowIcon() || '';
+  const icon = fs.existsSync(APP_ICON) ? APP_ICON : '';
   const b = uiWindow.getBounds();
   const scale = screen.getDisplayMatching(b).scaleFactor;
   const rect = [b.x, b.y, b.width, b.height].map((v) => String(Math.round(v * scale)));
@@ -574,8 +586,9 @@ async function askForService() {
     type: 'question', title: 'Welcome to Wave7',
     buttons: ids.map((id) => SERVICES[id]), defaultId: 0, cancelId: 0, noLink: true,
     message: 'Which music service do you want to use?',
-    detail: 'You can change this any time from the Stream button in the bar above your music. '
-      + 'Wave7 restarts when you switch.\n\n'
+    detail: 'Wave7 opens in the service\'s own web player. For the Windows Media Player 12 look, choose '
+      + 'Look → Windows Media Player 12 in the menu bar; Wave7 remembers your choice.\n\n'
+      + 'You can switch service any time (Service menu, or Stream in the WMP look). Wave7 restarts when you switch.\n\n'
       + 'Spotify needs a Premium account to play music here.',
   });
   settings.service = ids[response] || 'apple';
@@ -670,15 +683,18 @@ function createPlayerWindow() {
     }
   });
 
-  // The player only ever hides; it must stay alive to keep the music going.
+  // The player only ever hides (it must stay alive to keep the music going), unless it's the
+  // shown web player and closing is set to quit Wave7.
   playerWindow.on('close', (event) => {
     if (!quitting) {
       event.preventDefault();
-      playerWindow.hide();
+      if (settings.mode === 'web' && settings.service === 'apple' && !closeHides()) quitApp();
+      else playerWindow.hide();
     }
   });
   playerWindow.on('closed', () => { playerWindow = null; });
 
+  playerWindow.webContents.on('did-finish-load', () => playerWindow.webContents.setZoomLevel(savedZoom('apple')));
   playerWindow.loadURL(PLAYER_URL);
 }
 
@@ -777,12 +793,13 @@ function createUiWindow() {
     if (level >= 3) log('ui:', message, `(${path.basename(source || '')}:${line})`);
   });
 
-  // Closing hides to the tray so music keeps playing; Quit lives in the tray and the menu.
+  // Closing hides to the tray so music keeps playing, or quits, as chosen under
+  // Organize → When I Close Wave7 (settings.closeAction).
   uiWindow.on('close', (event) => {
     saveWindowState();
     if (!quitting && tray) {
       event.preventDefault();
-      uiWindow.hide();
+      if (closeHides()) uiWindow.hide(); else quitApp();
     }
   });
   uiWindow.on('closed', () => { uiWindow = null; });
@@ -792,6 +809,7 @@ function createUiWindow() {
   uiWindow.on('focus', () => sendToUi('app-event', { type: 'focus', focused: true }));
   uiWindow.on('blur', () => sendToUi('app-event', { type: 'focus', focused: false }));
 
+  uiWindow.webContents.on('did-finish-load', () => uiWindow.webContents.setZoomLevel(savedZoom('ui')));
   uiWindow.loadFile(path.join(__dirname, 'ui', 'index.html'));
 }
 
@@ -818,7 +836,8 @@ function buildMenu() {
         { label: 'Next', accelerator: 'Ctrl+Right', click: () => player('next') },
         { label: 'Previous', accelerator: 'Ctrl+Left', click: () => player('previous') },
         { type: 'separator' },
-        { label: 'Quit', accelerator: 'Ctrl+Q', click: () => { quitting = true; app.quit(); } },
+        { label: 'When I Close Wave7', submenu: closeItems() },
+        { label: 'Quit', accelerator: 'Ctrl+Q', click: quitApp },
       ],
     },
     { label: '&Look', submenu: lookItems() },
@@ -850,8 +869,47 @@ function lookItems() {
   ];
 }
 
+// What closing the window does: hide to the tray (music keeps playing; the default) or quit.
+function closeHides() { return settings.closeAction !== 'quit'; }
+
+function quitApp() { quitting = true; app.quit(); }
+
+function setCloseAction(action) {
+  settings.closeAction = action;
+  writeJson(settingsFile(), settings);
+  buildMenu();
+}
+
+function closeItems() {
+  return [
+    { label: 'Minimise to Tray', type: 'radio', checked: closeHides(), click: () => setCloseAction('tray') },
+    { label: 'Quit Wave7', type: 'radio', checked: !closeHides(), click: () => setCloseAction('quit') },
+  ];
+}
+
+// Zoom, remembered per window across restarts: the WMP look ('ui') and each service's web
+// player ('apple', 'spotify'). The window shown decides which one the menu zooms.
+function zoomKey() { return settings.mode === 'web' ? settings.service : 'ui'; }
+function savedZoom(key) { return (settings.zoom && settings.zoom[key]) || 0; }
+
+function changeZoom(step) {
+  const key = zoomKey();
+  const win = key === 'ui' ? uiWindow : webWindow();
+  if (!win || win.isDestroyed()) return;
+  const level = step === 0 ? 0 : Math.max(-5, Math.min(5, win.webContents.getZoomLevel() + step));
+  win.webContents.setZoomLevel(level);
+  settings.zoom = { ...(settings.zoom || {}), [key]: level };
+  writeJson(settingsFile(), settings);
+}
+
 function zoomItems() {
-  return [{ role: 'reload' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'resetZoom' }, { role: 'toggleDevTools' }];
+  return [
+    { role: 'reload' },
+    { label: 'Zoom In', accelerator: 'CmdOrCtrl+Plus', click: () => changeZoom(0.5) },
+    { label: 'Zoom Out', accelerator: 'CmdOrCtrl+-', click: () => changeZoom(-0.5) },
+    { label: 'Actual Size', accelerator: 'CmdOrCtrl+0', click: () => changeZoom(0) },
+    { role: 'toggleDevTools' },
+  ];
 }
 
 function helpItems() {
@@ -882,6 +940,7 @@ function commandMenu(name, x, y, layout) {
       { label: 'Refresh Library', click: toUi({ type: 'refresh' }) },
       { type: 'separator' },
       { label: 'Look', submenu: lookItems() },
+      { label: 'When I Close Wave7', submenu: closeItems() },
     ],
     stream: serviceItems(),
     view: [
@@ -964,7 +1023,7 @@ async function createTray() {
     { label: 'Next', click: () => player('next') },
     { label: 'Previous', click: () => player('previous') },
     { type: 'separator' },
-    { label: 'Quit', click: () => { quitting = true; app.quit(); } },
+    { label: 'Quit', click: quitApp },
   ]));
   tray.on('click', showUi);
 }
@@ -1048,10 +1107,17 @@ ipcMain.on('player-event', (event, msg) => {
 // AppUserModelId), so a pinned Wave7 button and the running window share one button.
 app.setAppUserModelId('XMTLXY.Wave7');
 
+// A second copy (or --quit) ends its process straight away, without Electron's shutdown:
+// on Windows 7 + VxKex, Electron 44 shutting down a copy that has only just started crashes
+// with a "Breakpoint" (0x80000003) error, and the crashed copy then lingered with Windows'
+// "stopped working" dialog, blocking DRM Setup's restart and later starts.
+// requestSingleInstanceLock() has already handed our command line to the running Wave7
+// (synchronously on Windows), so nothing is lost by exiting now.
+const exitWhenReady = () => process.exit(0);
 if (!app.requestSingleInstanceLock()) {
-  app.quit();   // a Wave7 is already running: it got our command line ('second-instance')
+  exitWhenReady();   // a Wave7 is already running: it got our command line ('second-instance')
 } else if (QUIT_ONLY) {
-  app.quit();   // --quit with no Wave7 running: nothing to do
+  exitWhenReady();   // --quit with no Wave7 running: nothing to do
 } else {
   app.on('second-instance', (_event, argv) => {
     const quitAsked = argv.some((a) => a.toLowerCase() === QUIT_FLAG);
@@ -1082,6 +1148,9 @@ if (!app.requestSingleInstanceLock()) {
 
     spotify = new SpotifyService({
       log, userAgent: USER_AGENT, quitting: () => quitting, onPageError: checkCdmFailure,
+      // Closing the shown Spotify web player quits Wave7 when closing is set to quit.
+      closeQuits: () => settings.mode === 'web' && settings.service === 'spotify' && !closeHides(), quit: quitApp,
+      zoomLevel: () => savedZoom('spotify'),
       preload: path.join(__dirname, 'preload-spotify.js'),
     });
     if (settings.service === 'spotify') spotify.ensureWindow();
