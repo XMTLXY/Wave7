@@ -1,0 +1,8 @@
+{
+  "name": "wave7",
+  "productName": "Wave7",
+  "version": "1.0.0",
+  "description": "Apple Music and Spotify on Windows 7-11, in the style of Windows Media Player 12",
+  "main": "main.js",
+  "private": true
+}

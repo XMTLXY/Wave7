@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' https: data:; style-src 'self'; script-src 'self'">
+<title>Wave7</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="theme-wmp.css">
+</head>
+<body class="theme-wmp">
+
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <!-- Material Design icons (Apache 2.0) -->
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M3 6.5h2v11H3zM5.5 12L13 6.5v11zM13 12l7.5-5.5v11z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M21 6.5h-2v11h2zM18.5 12L11 6.5v11zM11 12L3.5 6.5v11z"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zM19 12c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></symbol>
+  <symbol id="i-playlist" viewBox="0 0 24 24"><path d="M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z"/></symbol>
+  <symbol id="i-album" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14.5c-2.49 0-4.5-2.01-4.5-4.5S9.51 7.5 12 7.5s4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5zm0-5.5c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"/></symbol>
+  <symbol id="i-artist" viewBox="0 0 24 24"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></symbol>
+  <symbol id="i-recent" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></symbol>
+  <symbol id="i-genre" viewBox="0 0 24 24"><path d="M12 2l-5.5 9h11L12 2zm5.5 11a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM3 13.5h8v8H3v-8z"/></symbol>
+  <!-- Library: four squares and a left arrow, as WMP's "Go to Library" (drawn for Wave7). -->
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="M2 3h6v6H2zm8 0h6v6h-6zM2 11h6v6H2zm8 0h6v6h-6zM17 19h6v2h-6zM13 20l5-4v8z"/></symbol>
+  <symbol id="i-views" viewBox="0 0 24 24"><path d="M3 4h5v5H3zm7 1h11v3H10zM3 10.5h5v5H3zm7 1h11v3H10zM3 17h5v5H3zm7 1h11v3H10z"/></symbol>
+</svg>
+
+<div id="app">
+  <header id="transport">
+    <div class="tp-center">
+      <span id="wmp-time"></span>
+      <div class="tp-modes">
+        <button id="btn-shuffle" class="tp-toggle" title="Turn shuffle on"><svg class="i"><use href="#i-shuffle"/></svg></button>
+        <button id="btn-repeat" class="tp-toggle" title="Turn repeat on"><svg class="i"><use href="#i-loop"/></svg><span id="repeat-one">1</span></button>
+      </div>
+      <div class="tp-buttons">
+        <button id="btn-stop" class="tp-btn tp-stop" title="Stop"><svg class="i"><use href="#i-stop"/></svg></button>
+        <div class="tp-cluster">
+          <button id="btn-prev" class="tp-btn" title="Previous"><svg class="i"><use href="#i-prev"/></svg></button>
+          <button id="btn-play" class="tp-btn tp-play" title="Play"><svg class="i"><use href="#i-play"/></svg></button>
+          <button id="btn-next" class="tp-btn" title="Next"><svg class="i"><use href="#i-next"/></svg></button>
+        </div>
+      </div>
+      <div class="tp-volume">
+        <button id="btn-mute" class="tp-mute" title="Mute"><svg class="i"><use href="#i-vol"/></svg></button>
+        <input type="range" id="volume" min="0" max="1" step="0.01" value="1">
+      </div>
+    </div>
+    <div id="lcd" class="idle">
+      <div id="np-art"><svg class="i"><use href="#i-note"/></svg></div>
+      <div class="lcd-text">
+        <div id="np-title">Wave7</div>
+        <div id="np-sub">&nbsp;</div>
+        <div class="lcd-seek">
+          <span id="t-cur">0:00</span>
+          <input type="range" id="seek" min="0" max="1" step="0.1" value="0">
+          <span id="t-dur">0:00</span>
+        </div>
+      </div>
+    </div>
+    <!-- Empty: balances #lcd on the left so the control pill stays centred, as in WMP. -->
+    <div class="tp-search" aria-hidden="true"></div>
+    <button id="btn-np-switch" class="tp-npswitch" title="Show what's playing"></button>
+  </header>
+
+  <div id="navbar">
+    <button id="btn-back" class="nav-btn" title="Back"><svg class="i"><use href="#i-back"/></svg></button>
+    <button id="btn-fwd" class="nav-btn" title="Forward"><svg class="i"><use href="#i-fwd"/></svg></button>
+    <div id="breadcrumb"></div>
+    <div id="tabs">
+      <button class="tab" id="tab-play" title="Show the list pane with what's playing">Play</button>
+      <button class="tab" disabled title="Burning CDs isn't available for Apple Music">Burn</button>
+      <button class="tab" disabled title="Syncing to devices isn't available for Apple Music">Sync</button>
+    </div>
+  </div>
+
+  <div id="cmdbar">
+    <!-- Organize, view options and ? open native Windows menus (see wmpMenu in main.js). -->
+    <button class="cmd-btn" id="cmd-organize">Organize <svg class="i drop"><use href="#i-drop"/></svg></button>
+    <button class="cmd-btn" id="cmd-stream">Stream <svg class="i drop"><use href="#i-drop"/></svg></button>
+    <button class="cmd-btn" id="cmd-newpl">Create playlist <svg class="i drop"><use href="#i-drop"/></svg></button>
+    <div id="cmd-actions"></div>
+    <div class="cmd-right">
+      <button class="cmd-btn cmd-icon" id="cmd-view" title="View options"><svg class="i"><use href="#i-views"/></svg><svg class="i drop"><use href="#i-drop"/></svg></button>
+      <div id="search-slot-wmp"></div>
+      <button class="help-btn" id="cmd-help" title="Help">?</button>
+    </div>
+  </div>
+
+  <div id="main">
+    <nav id="sidebar">
+      <div class="sb-account"><svg class="i"><use href="#i-user"/></svg>Apple Music</div>
+      <div class="sb-group sb-lib">
+        <div class="sb-head" data-view-wmp="songs"><svg class="i"><use href="#i-note"/></svg><span>Music</span></div>
+        <a class="sb-item" data-view="recent"><svg class="i"><use href="#i-recent"/></svg><span>Recently added</span></a>
+        <a class="sb-item sb-songs" data-view="songs"><svg class="i"><use href="#i-note"/></svg><span>Songs</span></a>
+        <a class="sb-item" data-view="albums"><svg class="i"><use href="#i-album"/></svg><span>Album</span></a>
+        <a class="sb-item" data-view="artists"><svg class="i"><use href="#i-artist"/></svg><span>Artist</span></a>
+        <a class="sb-item" data-view="genres"><svg class="i"><use href="#i-genre"/></svg><span>Genre</span></a>
+      </div>
+      <div class="sb-group sb-pls">
+        <div class="sb-head" id="sb-pls-head"><svg class="i"><use href="#i-playlist"/></svg><span>Playlists</span></div>
+        <div id="sb-playlists"></div>
+      </div>
+    </nav>
+
+    <section id="content">
+      <div id="view-head">
+        <div id="view-art" hidden></div>
+        <div class="vh-text">
+          <h1 id="view-title"></h1>
+          <div id="view-sub"></div>
+        </div>
+        <div id="view-actions"></div>
+      </div>
+      <div id="view-body"></div>
+    </section>
+
+    <aside id="listpane" hidden>
+      <div class="lp-head">
+        <div class="lp-title">Now playing</div>
+        <div class="lp-sub" id="lp-sub"></div>
+      </div>
+      <div class="lp-list" id="lp-list"></div>
+    </aside>
+  </div>
+
+  <footer id="statusbar"><span id="status-text"></span></footer>
+</div>
+
+<!-- WMP 12's Now Playing mode: the window shrinks to this dark view. Idle it offers WMP's
+     three shortcuts; playing it shows the artwork, with the controls on hover. -->
+<div id="nowplaying" hidden>
+  <div class="np-menu">
+    <button class="np-item" data-np="playall" title="Play all the music in your library"><svg class="i"><use href="#i-play"/></svg>Play all music</button>
+    <button class="np-item" data-np="library" title="Switch to Library, to browse your music"><svg class="i"><use href="#i-library"/></svg>Go to Library</button>
+    <button class="np-item" data-np="previous" title="Play the list you played last"><svg class="i"><use href="#i-back"/></svg>Play previous list</button>
+  </div>
+  <div class="np-show">
+    <div class="np-cover"></div>
+    <div class="np-caption"><div id="np-big-title"></div><div id="np-big-sub"></div></div>
+  </div>
+  <!-- Shown on hover, as in WMP: the library button top right and WMP's dark control bar. -->
+  <button class="np-ctl np-back" data-np="library" title="Switch to Library"><svg class="i"><use href="#i-library"/></svg></button>
+  <div class="np-bar">
+    <input type="range" id="np-seek" min="0" max="1" step="0.1" value="0" title="Seek">
+    <!-- WMP's TransportButtongroup: one capsule image, its buttons on the regions of WMP's
+         map (4204); the play glow fades in under the orb. -->
+    <div class="np-capsule">
+      <div class="np-glow"></div>
+      <button class="np-ctl np-stop" data-np="stop" title="Stop"><svg class="i"><use href="#i-stop"/></svg></button>
+      <button class="np-ctl np-prev" data-np="prev" title="Previous"><svg class="i"><use href="#i-prev"/></svg></button>
+      <button class="np-ctl np-next" data-np="next" title="Next"><svg class="i"><use href="#i-next"/></svg></button>
+      <button class="np-ctl np-ctl-play" data-np="toggle" title="Play"><svg class="i"><use href="#i-play"/></svg></button>
+    </div>
+    <!-- WMP's TransportMuteSplitgroup: mute on the left, the volume pop-up's arrow on the right. -->
+    <div class="np-volume">
+      <button class="np-ctl np-mute" data-np="mute" title="Mute"><svg class="i"><use href="#i-vol"/></svg></button>
+      <button class="np-ctl np-volarrow" data-np="volume" title="Volume"><svg class="i"><use href="#i-drop"/></svg></button>
+    </div>
+    <div class="np-volpop" hidden><input type="range" id="np-volume" min="0" max="1" step="0.01" value="1"></div>
+  </div>
+</div>
+
+<div id="search-box"><input id="search" type="search" placeholder="Search" spellcheck="false"><svg class="i search-ico"><use href="#i-search"/></svg><svg class="i search-drop"><use href="#i-drop"/></svg></div>
+
+<div id="overlay">
+  <div class="ov-box">
+    <div class="ov-spinner" id="ov-spinner"></div>
+    <h2 id="ov-title">Connecting to Apple Music…</h2>
+    <p id="ov-text">Loading the Apple Music player.</p>
+    <div class="ov-buttons">
+      <button id="ov-signin" hidden>Sign In</button>
+      <button id="ov-switch" class="ov-link" hidden>Use Spotify instead</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

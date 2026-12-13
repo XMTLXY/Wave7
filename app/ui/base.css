@@ -1,0 +1,168 @@
+/* Layout shared by every theme. Themes only restyle and reorder these regions. */
+
+/* Windows' own Segoe UI (Vista and later); no font ships with the app. These map each
+   weight to its installed face so semibold/bold always pick the real Segoe UI files. */
+@font-face { font-family: "Segoe UI"; font-weight: 400; src: local("Segoe UI"); }
+@font-face { font-family: "Segoe UI"; font-weight: 600; src: local("Segoe UI Semibold"); }
+@font-face { font-family: "Segoe UI"; font-weight: 700; src: local("Segoe UI Bold"); }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+/* Icon sprite: inline style attributes are blocked by the page's CSP, so hide it here. */
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+html, body { height: 100%; margin: 0; }
+body {
+  --row-h: 20px;
+  --card-w: 140px;
+  --album-col: 230px;
+  font: 12px "Segoe UI", Tahoma, Arial, sans-serif;
+  overflow: hidden;
+  user-select: none;
+  cursor: default;
+}
+button { font: inherit; color: inherit; cursor: default; }
+button:disabled { opacity: .4; }
+svg.i { width: 16px; height: 16px; fill: currentColor; display: block; }
+
+#app { display: flex; flex-direction: column; height: 100%; }
+
+/* ---- transport ---- */
+#transport { flex: none; display: flex; align-items: center; position: relative; }
+.tp-center, .tp-buttons, .tp-cluster, .tp-volume, .tp-modes { display: flex; align-items: center; flex: none; }
+#wmp-time, .tp-npswitch { display: none; }
+.tp-mute { display: flex; align-items: center; padding: 0; border: 0; background: none; }
+.tp-btn, .tp-toggle, .nav-btn {
+  display: flex; align-items: center; justify-content: center; padding: 0;
+}
+.tp-toggle { position: relative; }
+#repeat-one { display: none; position: absolute; right: 1px; bottom: 0; font-size: 8px; font-weight: bold; }
+.tp-toggle.one #repeat-one { display: block; }
+
+#lcd { display: flex; align-items: center; min-width: 0; }
+#np-art { flex: none; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+#np-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lcd-text { flex: 1; min-width: 0; }
+#np-title, #np-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lcd-seek { display: flex; align-items: center; gap: 6px; }
+.lcd-seek input { flex: 1; min-width: 0; }
+#t-cur, #t-dur { flex: none; font-size: 10px; min-width: 34px; font-variant-numeric: tabular-nums; }
+#t-cur { text-align: right; }
+
+#search-box { position: relative; display: flex; align-items: center; }
+#search-box input { flex: 1; min-width: 0; font: inherit; outline: none; }
+.search-ico { position: absolute; right: 5px; top: 50%; margin-top: -7px; width: 14px; height: 14px; pointer-events: none; }
+.search-drop { flex: none; width: 14px; height: 14px; }
+
+/* ---- address bar & command bar ---- */
+#navbar, #cmdbar { flex: none; display: flex; align-items: center; }
+#cmd-actions { display: flex; align-items: center; }
+.cmd-right { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.cmd-icon svg.i:not(.drop) { width: 16px; height: 16px; }
+.help-btn { flex: none; width: 17px; height: 17px; padding: 0; border-radius: 50%; font-weight: bold; font-size: 11px; line-height: 15px; }
+#tabs { display: flex; }
+
+/* ---- list pane (WMP "Play" tab) ---- */
+#listpane { flex: none; width: 250px; display: flex; flex-direction: column; min-height: 0; }
+.lp-list { flex: 1; overflow-y: auto; }
+.lp-row { display: flex; gap: 8px; align-items: center; height: 20px; padding: 0 10px; }
+.lp-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-time { flex: none; font-variant-numeric: tabular-nums; }
+.lp-empty { padding: 20px 10px; text-align: center; opacity: .7; }
+.sb-newpl { margin: 1px 4px 1px 36px; font: inherit; }
+.cmd-btn { display: flex; align-items: center; gap: 2px; }
+.cmd-btn svg.drop { width: 14px; height: 14px; }
+#breadcrumb { flex: 1; display: flex; align-items: center; min-width: 0; white-space: nowrap; overflow: hidden; }
+.bc-sep { padding: 0 6px; font-size: 9px; }
+
+/* ---- main ---- */
+#main { flex: 1; display: flex; min-height: 0; }
+#sidebar { flex: none; width: 200px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; }
+.sb-group { flex: none; display: flex; flex-direction: column; }
+.sb-head, .sb-account { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.sb-item { display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-decoration: none; }
+.sb-item span { overflow: hidden; text-overflow: ellipsis; }
+.sb-item svg.i, .sb-head svg.i, .sb-account svg.i { flex: none; width: 15px; height: 15px; }
+.sb-note { padding: 4px 16px; font-size: 11px; opacity: .7; }
+
+#content { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+#view-head { flex: none; display: flex; align-items: center; gap: 14px; }
+#view-art { flex: none; }
+#view-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vh-text { flex: 1; min-width: 0; }
+#view-title { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#view-actions { display: flex; gap: 6px; flex: none; }
+
+#view-body { flex: 1; overflow: auto; min-height: 0; position: relative; }
+#view-body.has-list { overflow: hidden; display: flex; flex-direction: column; }
+.empty { padding: 40px; text-align: center; opacity: .7; }
+
+/* ---- song table ---- */
+.songlist { display: flex; flex-direction: column; flex: 1; min-height: 0; outline: none; }
+.sl-head, .sl-row { display: grid; }
+.sl-head { flex: none; }
+.sl-head .sl-cell.sortable:hover { text-decoration: underline; }
+.sl-head .sorted::after { content: " \25b2"; font-size: 8px; }
+.sl-head .sorted.desc::after { content: " \25bc"; }
+.sl-body { flex: 1; overflow-y: auto; overflow-x: hidden; position: relative; }
+.sl-inner { position: relative; }
+.sl-row { position: absolute; left: 0; right: 0; height: var(--row-h); align-items: center; }
+.sl-cell { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 6px; }
+.c-num, .c-time { text-align: right; font-variant-numeric: tabular-nums; }
+.c-np { text-align: center; padding: 0; }
+.sl-row.unplayable { opacity: .45; }
+.songlist.static { flex: none; }
+.songlist.static .sl-body { flex: none; overflow: visible; }
+
+/* ---- album-grouped list (WMP "All music") ---- */
+.grp { position: absolute; left: 0; right: 0; }
+.grp-head { display: flex; align-items: center; gap: 6px; height: 30px; padding: 8px 8px 0; }
+.grp-head::after { content: ""; flex: 1; height: 1px; }
+.grp-body { display: flex; }
+.grp-info { flex: none; width: var(--album-col); display: flex; gap: 8px; padding: 2px 6px; min-width: 0; }
+.grp-info img, .grp-info .ph { flex: none; width: 94px; height: 94px; object-fit: cover; }
+.grp-info .ph { display: flex; align-items: center; justify-content: center; font-size: 36px; }
+.grp-lines { min-width: 0; }
+.grp-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grp-rows { flex: 1; position: relative; min-width: 0; }
+
+/* ---- grids ---- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-w), 1fr));
+  gap: 18px 16px;
+  padding: 16px;
+}
+.card { min-width: 0; outline: none; }
+.card img, .card .ph { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.card .ph { display: flex; align-items: center; justify-content: center; font-size: 42px; }
+.card.round img, .card.round .ph { border-radius: 50%; }
+.card .t1, .card .t2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card.round .t1 { text-align: center; }
+
+.search-page { padding-bottom: 20px; }
+.section-title { margin: 18px 16px 6px; }
+.search-page .grid { padding-top: 6px; }
+
+/* ---- overlay & toast ---- */
+#overlay {
+  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, .35); z-index: 10;
+}
+.ov-box { width: 380px; padding: 24px; text-align: center; }
+.ov-box h2 { margin: 6px 0 8px; }
+.ov-box p { margin: 0 0 18px; line-height: 1.45; }
+.ov-buttons { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.ov-link { background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.ov-spinner {
+  width: 28px; height: 28px; margin: 0 auto 8px; border-radius: 50%;
+  border: 3px solid rgba(128, 128, 128, .3); border-top-color: #3d7bd9;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+#toast {
+  position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%);
+  max-width: 70%; padding: 8px 14px; border-radius: 4px;
+  background: rgba(30, 30, 30, .92); color: #fff; z-index: 20;
+}

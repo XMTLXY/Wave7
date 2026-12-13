@@ -1,0 +1,718 @@
+/* Windows Media Player 12 (Windows 7) library view: pale blue glass background with a
+   white swoosh, Explorer-style address and command bars, navigation tree, album-grouped
+   "All music", and the light control pill along the bottom with the round blue Play. */
+
+.theme-wmp { --row-h: 19px; --card-w: 128px; --album-col: 230px; color: #000; background: #e6eef8; }
+.theme-wmp #app {
+  background:
+    radial-gradient(ellipse 45% 85% at 74% 48%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(ellipse 30% 60% at 92% 20%, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 70%),
+    linear-gradient(160deg, #f1f6fc 0%, #dfe9f5 38%, #edf3fa 58%, #d6e3f2 100%);
+}
+
+/* ---- address bar ---- */
+.theme-wmp #navbar {
+  height: 35px; padding: 0 0 0 6px; gap: 0; align-items: center;
+  /* Measured from WMP: nearly flat #DFEAF7 -> #E6EFF9, a #DFE8F2 last row, then the
+     command bar's top border. */
+  background: linear-gradient(#dfeaf7, #e1ebf7 12%, #e3edf8 45%, #e4edf8 70%, #e6eff9 calc(100% - 1px), #dfe8f2 calc(100% - 1px));
+}
+/* Back/forward: two touching glass circles; grey when unusable, blue when usable. */
+.theme-wmp .nav-btn {
+  width: 26px; height: 26px; border-radius: 50%; color: #fff;
+  border: 1px solid #2c5a92;
+  background: radial-gradient(circle at 50% 28%, #c3e2fd 0%, #5b9de4 45%, #2462b6 80%, #1d4f93);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 1px 1px rgba(0, 0, 0, .15);
+}
+.theme-wmp #btn-fwd { margin-left: -3px; }
+.theme-wmp .nav-btn:disabled {
+  opacity: 1; color: #b4c0ce; border-color: #a2afbf;
+  background: radial-gradient(circle at 50% 28%, #ffffff 0%, #f1f4f8 50%, #d9e0e9 85%, #cbd4df);
+}
+.theme-wmp .nav-btn svg.i { width: 14px; height: 14px; }
+.theme-wmp #breadcrumb { margin-left: 12px; color: #000; }
+.theme-wmp #breadcrumb::before { content: "\25b8"; font-size: 9px; color: #000; padding-right: 7px; }
+.theme-wmp .bc-sep { color: #000; padding: 0 7px; }
+.theme-wmp .bc-item:not(:last-child) { color: #1e395b; }
+/* Breadcrumb hover, measured from WMP: the item gets a 19px glass box (#6593B7 border,
+   fill fading from near-white to #A9E1F9, navy #002963 text) and the arrow after it
+   joins as a grey split segment. */
+.theme-wmp .bc-item, .theme-wmp .bc-sep {
+  box-sizing: border-box; height: 19px; line-height: 17px; border: 1px solid transparent;
+}
+.theme-wmp .bc-item { padding: 0 3px; }
+.theme-wmp .bc-item.link:hover {
+  color: #002963; border-color: #6593b7;
+  background: linear-gradient(#dbedfc, #f6f9fc 15%, #e4f5fc 30%, #d3effc 45%, #b8e7fb 60%, #a9e1f9);
+}
+.theme-wmp .bc-item.link:hover + .bc-sep {
+  border-color: #aeb3bd; border-left-color: transparent;
+  background: linear-gradient(#f4f6f9, #e6eaef 50%, #dde3ea);
+}
+/* Hovering the arrow instead swaps the roles: the arrow gets the blue glass and the
+   crumb before it the grey split, as in WMP. */
+.theme-wmp .bc-item.link + .bc-sep:hover {
+  border-color: #6593b7;
+  background: linear-gradient(#dbedfc, #f6f9fc 15%, #e4f5fc 30%, #d3effc 45%, #b8e7fb 60%, #a9e1f9);
+}
+.theme-wmp .bc-item.link:has(+ .bc-sep:hover) {
+  border-color: #aeb3bd;
+  background: linear-gradient(#f4f6f9, #e6eaef 50%, #dde3ea);
+}
+
+/* Play / Burn / Sync tabs on the right of the address bar. */
+/* Measured from WMP: 80x26 tabs, 4px apart, 8px from the right edge, reaching down to
+   the bar's last row; #A5B8CE borders (top #9EB3CC) with a light inner line; the fill is
+   darker at the top (#D9E0E8) and lighter below (#E9F0F9); black text on all three. */
+.theme-wmp #tabs { align-self: flex-end; gap: 4px; margin: 0 8px 1px 0; }
+.theme-wmp .tab {
+  box-sizing: border-box; width: 80px; height: 26px; padding: 0; color: #000;
+  border: 1px solid #a5b8ce; border-top-color: #9eb3cc; border-bottom: 0; border-radius: 2px 2px 0 0;
+  box-shadow: inset 1px 1px 0 #f1f1f2, inset -1px 0 0 #f1f1f2;
+  background: linear-gradient(#d9e0e8, #e2e9f2 40%, #e6eef7 55%, #e9f0f9 62%, #e9f0f9);
+}
+/* Hover, measured from WMP: #A7B9D1 top edge over a soft inner line, #C3D7E6 sides, and a
+   fill running from #CCD9EA to a pale cyan #DCF5F9. All three tabs light up, as in WMP. */
+.theme-wmp .tab:hover {
+  border-color: #c3d7e6; border-top-color: #a7b9d1;
+  box-shadow: inset 0 1px 0 #bfcee1, inset 1px 0 0 #d7eaf4, inset -1px 0 0 #d7eaf4;
+  background: linear-gradient(#ccd9ea, #d4e3ee 25%, #d8e6f1 40%, #d8ecf4 55%, #dbf3f8 85%, #dcf5f9);
+}
+.theme-wmp .tab.on { background: linear-gradient(#cfe2f7, #d9e9fa 50%, #e1eefb); border-color: #8ba9cf; }
+.theme-wmp .tab:disabled { opacity: 1; color: #000; }
+
+/* ---- command bar: Organize, actions, search ---- */
+/* Command bar: colours measured pixel by pixel from a real WMP 12 window (Windows 7
+   Explorer "command module"): 1px top border, 2 white rows, a gloss fading over 14 rows,
+   a flat lower half, a light line, then a two-tone bottom border. 33px in all. */
+.theme-wmp #cmdbar {
+  box-sizing: border-box; height: 33px; padding: 0 6px; gap: 2px;
+  border-top: 1px solid #bfc7cf; border-bottom: 1px solid #a0afc3;
+  background: linear-gradient(to bottom,
+    #ffffff 0, #ffffff 2px,
+    #fdfeff 2px, #e6f0fa 16px,
+    #dce6f4 16px, #dce7f6 28px,
+    #dde9f7 28px, #e4effb 30px,
+    #cddaea 30px, #cddaea 31px);
+}
+.theme-wmp .cmd-btn {
+  height: 23px; padding: 0 8px; color: #1e395b; background: none;
+  border: 1px solid transparent; border-radius: 2px;
+}
+.theme-wmp .cmd-btn:hover, .theme-wmp .cmd-btn:focus, .theme-wmp .cmd-btn.open {
+  outline: none; border-color: #a8c4e4; background: linear-gradient(#f5f9fe, #dcebfb);
+}
+
+.theme-wmp .cmd-icon { padding: 0 3px; color: #4a6688; }
+/* Search box, measured from WMP: 22px tall, dark top edge, grey sides, lighter bottom,
+   a white inner line, #F8FBFD fill, and a 31px magnifier section behind a divider. */
+.theme-wmp #search-slot-wmp { width: 240px; flex: none; }
+.theme-wmp #search-box input {
+  box-sizing: border-box; height: 22px; padding: 0 36px 0 5px; border-radius: 0;
+  border: 1px solid #a7a8ab; border-top-color: #5f6061; border-bottom-color: #c2c4c7;
+  box-shadow: inset 0 0 0 1px #fff; background: #f8fbfd; color: #000;
+}
+.theme-wmp #search-box input::placeholder { font-style: italic; color: #6d6d6d; }
+.theme-wmp #search-box input:focus { background: #fff; }
+.theme-wmp #search-box::after {
+  content: ""; position: absolute; top: 2px; bottom: 2px; right: 15px; width: 31px; pointer-events: none;
+  border-left: 1px solid #a8abb3; background: linear-gradient(to right, #e1e4e5, #f8fbfd 30%);
+}
+.theme-wmp .search-ico { z-index: 1; color: #1e5ba7; right: 23px; }
+.theme-wmp .search-drop { color: #1e395b; }
+.theme-wmp .help-btn {
+  margin: 0 4px 0 2px; color: #fff; border: 1px solid #1f5294;
+  background: radial-gradient(circle at 50% 30%, #9ccbf6, #3f82d2 60%, #215ca6);
+}
+
+/* List pane (Play tab). */
+.theme-wmp #listpane { border-left: 1px solid #c5d4e6; background: rgba(255, 255, 255, .55); }
+.theme-wmp .lp-head { padding: 10px 10px 8px; border-bottom: 1px solid #dbe4ef; }
+.theme-wmp .lp-title { font-size: 15px; color: #1e395b; }
+.theme-wmp .lp-sub { color: #5a6b82; margin-top: 2px; }
+.theme-wmp .lp-row { border: 1px solid transparent; border-radius: 2px; margin: 0 4px; }
+.theme-wmp .lp-row:hover { border-color: #b8d6fb; background: linear-gradient(rgba(250, 252, 255, .9), rgba(232, 243, 253, .9)); }
+.theme-wmp .lp-row.current { color: #1d5fb4; font-weight: 600; }
+.theme-wmp .lp-time { color: #5a6b82; font-weight: normal; }
+
+/* ---- navigation tree ---- */
+.theme-wmp #sidebar { width: 172px; padding: 10px 0 0; border-right: 1px solid rgba(166, 189, 216, .6); }
+.theme-wmp .sb-account { order: 0; }
+.theme-wmp .sb-pls { order: 1; }
+.theme-wmp .sb-lib { order: 2; }
+.theme-wmp .sb-lib .sb-head { order: 0; }
+.theme-wmp .sb-lib [data-view="artists"] { order: 1; }
+.theme-wmp .sb-lib [data-view="albums"] { order: 2; }
+.theme-wmp .sb-lib [data-view="recent"] { order: 3; }
+.theme-wmp .sb-songs { display: none; }
+
+.theme-wmp .sb-account, .theme-wmp .sb-head, .theme-wmp .sb-item {
+  height: 20px; margin: 0 4px 0 0; padding: 0 6px 0 22px; color: #1e395b;
+  border: 1px solid transparent; border-radius: 2px;
+}
+.theme-wmp .sb-account { margin-bottom: 2px; }
+.theme-wmp .sb-head { font-weight: normal; }
+.theme-wmp .sb-head[data-view-wmp] { cursor: default; }
+.theme-wmp .sb-head[data-view-wmp]::before, .theme-wmp #sb-pls-head::before {
+  content: "\25e2"; font-size: 7px; color: #555; margin: 0 2px 0 -14px;
+}
+.theme-wmp #sb-pls-head.collapsed::before { content: "\25b7"; color: #777; }
+.theme-wmp .sb-lib [data-view="genres"] { order: 3; }
+.theme-wmp .sb-lib [data-view="recent"] { order: 4; }
+.theme-wmp .sb-newpl { height: 20px; border: 1px solid #7da2ce; padding: 0 3px; }
+.theme-wmp .sb-item { padding-left: 40px; }
+.theme-wmp .sb-item.pl { padding-left: 40px; }
+.theme-wmp .sb-account svg.i, .theme-wmp .sb-head svg.i, .theme-wmp .sb-item svg.i { color: #3a6fb7; }
+.theme-wmp .sb-account svg.i { color: #4d7cc0; }
+.theme-wmp .sb-head:hover, .theme-wmp .sb-item:hover {
+  border-color: #b8d6fb; background: linear-gradient(rgba(250, 252, 255, .9), rgba(232, 243, 253, .9));
+}
+.theme-wmp .sb-head.active, .theme-wmp .sb-item.active {
+  border-color: #84acdd; background: linear-gradient(#e5f1fb, #cfe4fa);
+}
+.theme-wmp .sb-group { margin-bottom: 4px; }
+/* Window not active: the selection turns grey, as measured from WMP. */
+.theme-wmp.window-inactive .sb-head.active, .theme-wmp.window-inactive .sb-item.active {
+  border-color: #d7d9d9; box-shadow: inset 0 1px 0 #f8f9fb, inset 0 -1px 0 #eef0f0;
+  background: linear-gradient(#f6f7f8, #eeeff0 45%, #e4e5e5);
+}
+
+/* ---- content ---- */
+.theme-wmp #view-head { display: none; }
+.theme-wmp #view-body { background: none; }
+
+/* Column headers, measured from WMP: 23px gradient over a #D8E5F5 bottom border. */
+.theme-wmp .sl-head {
+  box-sizing: border-box; height: 24px; line-height: 23px; color: #4c607a;
+  border-bottom: 1px solid #d8e5f5;
+  background: linear-gradient(#e4ebf3, #ebf1f7 25%, #f0f5fa 50%, #f3f7fc 80%, #f6f9fd);
+}
+.theme-wmp .sl-head .sl-cell { padding-left: 6px; border-right: 1px solid #d5e0ec; }
+.theme-wmp .sl-head .sl-cell:hover { background: linear-gradient(rgba(243, 248, 253, .9), rgba(226, 238, 250, .9)); }
+.theme-wmp .sl-head .sorted { color: #1e395b; }
+.theme-wmp .sl-row { border: 1px solid transparent; border-radius: 2px; }
+.theme-wmp .sl-row .sl-cell { border-right: 1px solid rgba(205, 219, 235, .55); }
+.theme-wmp .sl-row:hover { border-color: #b8d6fb; background: linear-gradient(rgba(250, 252, 255, .9), rgba(232, 243, 253, .9)); }
+.theme-wmp .sl-row.playing { color: #1d5fb4; font-weight: 600; }
+.theme-wmp .sl-row.sel { border-color: #84acdd; background: linear-gradient(#e5f1fb, #cfe4fa); }
+.theme-wmp .songlist:not(:focus) .sl-row.sel { border-color: #d9d9d9; background: rgba(240, 240, 240, .9); }
+
+.theme-wmp .grp-title { color: #1e5aa8; }
+.theme-wmp .grp-head::after { background: #b6c9e2; }
+.theme-wmp .grp-info img, .theme-wmp .grp-info .ph {
+  border: 1px solid #b9c7d8; box-shadow: 1px 1px 3px rgba(0, 0, 0, .25); background: #eef3f8; color: #9fb2c8;
+}
+.theme-wmp .grp-line { line-height: 19px; }
+
+.theme-wmp .grid { padding: 14px 16px; }
+.theme-wmp .card { padding: 6px; border: 1px solid transparent; border-radius: 3px; }
+.theme-wmp .card:hover, .theme-wmp .card:focus { border-color: #b8d6fb; background: linear-gradient(rgba(250, 252, 255, .9), rgba(232, 243, 253, .9)); }
+.theme-wmp .card img, .theme-wmp .card .ph {
+  border: 1px solid #b9c7d8; box-shadow: 1px 1px 3px rgba(0, 0, 0, .2); background: #eef3f8; color: #9fb2c8;
+}
+.theme-wmp .card .t1 { margin-top: 5px; color: #000; }
+.theme-wmp .card .t2 { color: #5a6b82; }
+.theme-wmp .section-title { font-size: 12px; font-weight: normal; color: #1e5aa8; border-bottom: 1px solid #b6c9e2; padding-bottom: 3px; }
+
+.theme-wmp #statusbar { display: none; }
+
+/* ---- control bar along the bottom ---- */
+.theme-wmp #transport {
+  order: 10; height: 64px; padding: 10px 14px 0; justify-content: space-between;
+  background: linear-gradient(rgba(255, 255, 255, .5), rgba(218, 230, 244, .95));
+  border-top: 1px solid #c5d4e6;
+}
+
+/* Seek bar: thin line across the full width, above everything. */
+.theme-wmp .lcd-seek { position: absolute; top: 3px; left: 10px; right: 10px; height: 8px; }
+.theme-wmp .lcd-seek #t-cur, .theme-wmp .lcd-seek #t-dur { display: none; }
+.theme-wmp input[type="range"] {
+  -webkit-appearance: none; margin: 0; height: 3px; border-radius: 2px;
+  background: linear-gradient(to right, #3a85d8 var(--pct, 0%), #cdd6e1 var(--pct, 0%));
+}
+.theme-wmp #seek { height: 3px; border-radius: 0; box-shadow: 0 1px 0 #fff; }
+.theme-wmp input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 11px; height: 11px; border-radius: 50%;
+  border: 1px solid #2b62a8; background: radial-gradient(circle at 50% 30%, #ffffff, #bcd8f4);
+}
+.theme-wmp #seek::-webkit-slider-thumb { opacity: 0; }
+.theme-wmp #transport:hover #seek::-webkit-slider-thumb { opacity: 1; }
+
+/* Now playing, left. The empty search slot on the right balances it so the pill centres. */
+.theme-wmp #lcd { order: 1; width: 250px; flex: none; gap: 8px; }
+.theme-wmp #np-art { width: 38px; height: 38px; border: 1px solid #b9c7d8; background: rgba(255, 255, 255, .6); color: #9fb2c8; }
+.theme-wmp #np-title { color: #000; }
+.theme-wmp #np-sub { font-size: 11px; color: #5a6b82; }
+.theme-wmp .tp-search { order: 3; width: 250px; flex: none; }
+
+/* The pill. */
+.theme-wmp .tp-center {
+  order: 2; height: 38px; padding: 0 16px; gap: 4px;
+  border: 1px solid #b0bdcd; border-radius: 19px;
+  background: linear-gradient(#ffffff, #f1f5fa 50%, #e4ebf3 51%, #eef3f8);
+  box-shadow: inset 0 1px 0 #fff;
+}
+/* Shuffle, repeat and the speaker are bare blue glyphs, no button chrome. */
+.theme-wmp .tp-modes { gap: 4px; padding-right: 10px; border-right: 1px solid #c8d3e0; }
+.theme-wmp .tp-toggle, .theme-wmp .tp-stop, .theme-wmp .tp-mute {
+  width: 22px; height: 22px; padding: 0; border: 0; border-radius: 3px;
+  background: none; color: #2b62b5;
+}
+.theme-wmp .tp-toggle svg.i, .theme-wmp .tp-mute svg.i { width: 18px; height: 18px; }
+.theme-wmp .tp-toggle:hover, .theme-wmp .tp-mute:hover { color: #1a4f9c; filter: drop-shadow(0 0 3px rgba(80, 160, 255, .7)); }
+.theme-wmp .tp-toggle.on { filter: drop-shadow(0 0 3px rgba(80, 160, 255, .9)); color: #0f4fae; }
+.theme-wmp #repeat-one { color: #0f4fae; }
+
+.theme-wmp .tp-buttons { padding: 0 4px 0 6px; }
+.theme-wmp .tp-stop { color: #8f9aa8; margin-right: 8px; }
+.theme-wmp .tp-stop svg.i { width: 12px; height: 12px; }
+.theme-wmp .tp-stop:hover { color: #5d6b7c; }
+
+/* Previous / next: one grey glass capsule that the Play orb sits on, with embossed
+   double-triangle glyphs. */
+.theme-wmp .tp-btn:not(.tp-play):not(.tp-stop) {
+  width: 56px; height: 26px; color: #8492a5;
+  border: 1px solid #8f9db0;
+  background: linear-gradient(#fbfcfd, #e6ebf1 45%, #cdd5df 55%, #dde3ea);
+  box-shadow: inset 0 1px 0 #fff;
+}
+.theme-wmp .tp-btn:not(.tp-play):not(.tp-stop) svg.i {
+  width: 20px; height: 20px; filter: drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 rgba(90, 105, 125, .35));
+}
+.theme-wmp #btn-prev { border-radius: 13px 0 0 13px; padding-right: 14px; }
+.theme-wmp #btn-next { border-radius: 0 13px 13px 0; padding-left: 14px; }
+.theme-wmp .tp-btn:not(.tp-play):not(.tp-stop):hover {
+  color: #3b74c4; background: linear-gradient(#ffffff, #e8f1fb 45%, #c9ddf3 55%, #dfeaf7);
+}
+.theme-wmp .tp-btn.tp-play {
+  position: relative; z-index: 1; width: 46px; height: 46px; margin: 0 -11px; color: #fff;
+  border: 1px solid #234f8c; border-radius: 50%;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 22%, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(circle at 50% 65%, #5aa7ee 0%, #2c72cb 45%, #18509f 80%, #123f80 100%);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px #8fa3bd, 0 2px 5px rgba(0, 40, 100, .45);
+}
+.theme-wmp .tp-btn.tp-play:hover { filter: brightness(1.08); }
+.theme-wmp .tp-btn.tp-play svg.i { width: 26px; height: 26px; margin-left: 2px; filter: drop-shadow(0 1px 1px rgba(0, 30, 80, .6)); }
+
+.theme-wmp .tp-volume { gap: 6px; padding-left: 10px; border-left: 1px solid #c8d3e0; }
+.theme-wmp .tp-volume input { width: 66px; height: 3px; }
+/* Volume knob: a small glossy blue dot. */
+.theme-wmp #volume::-webkit-slider-thumb {
+  width: 11px; height: 11px; border-radius: 50%; border: 1px solid #1d4a86;
+  background: radial-gradient(circle at 50% 30%, #bfe0ff, #3a7fd4 55%, #1c4f96);
+  box-shadow: 0 0 2px rgba(255, 255, 255, .9);
+}
+.theme-wmp .tp-stop svg.i { width: 13px; height: 13px; }
+.theme-wmp .tp-stop { color: #a3acb8; }
+
+/* Nothing playing: WMP leaves the bottom-left empty. */
+.theme-wmp #lcd.idle #np-art, .theme-wmp #lcd.idle #np-title, .theme-wmp #lcd.idle #np-sub { visibility: hidden; }
+
+/* ---- real WMP 12 artwork (body.wmp-real), read from this PC's wmploc.dll ----
+   The images are CSS variables --wmp-<resource id>; everything above stays as the
+   fallback for PCs without WMP 12. */
+
+/* Command bar glyphs from this PC's WMP / Explorer: view options (wmploc icon 673), help
+   (wmploc icon 1385) and the search magnifier (ExplorerFrame bitmap 34560). The search
+   box has no divider section: the magnifier sits inside it, then a black drop arrow. */
+.wmp-real #cmd-view svg.i:not(.drop), .wmp-real .search-ico { display: none; }
+.wmp-real #cmd-view::before {
+  content: ""; width: 16px; height: 16px; background: var(--wmp-ico-view) no-repeat;
+}
+.wmp-real #cmd-view svg.drop, .wmp-real .search-drop { color: #000; }
+.wmp-real #cmd-help {
+  width: 16px; height: 16px; font-size: 0; border: 0; border-radius: 0;
+  background: var(--wmp-ico-help) no-repeat;
+}
+/* Measured against WMP: the drop arrow sits inside the box at its right end with the
+   magnifier just left of it; side borders #8C8D8F; placeholder #7F7F7F. */
+.wmp-real #search-box input {
+  padding-right: 38px; border-left-color: #8c8d8f; border-right-color: #8c8d8f;
+}
+.wmp-real #search-box input::placeholder { color: #7f7f7f; }
+.wmp-real #search-box::after {
+  top: 3px; bottom: auto; right: 18px; width: 16px; height: 16px; border: 0;
+  background: var(--wmp-ico-search) no-repeat;
+}
+.wmp-real .search-drop { position: absolute; right: 2px; top: 4px; z-index: 1; }
+
+/* Hover frames, measured from WMP. View options and help get Explorer's grey glass
+   button (28px tall); view options is a split button with a divider before its arrow. */
+.wmp-real {
+  --cmd-hover-fill: linear-gradient(#f8fafd, #e2e9f1 44%, #d3dbe4 44%, #cbd4e0 52%, #ced7e3 56%, #dde8f6);
+}
+.wmp-real #cmd-view, .wmp-real #cmd-help {
+  box-sizing: border-box; height: 28px; padding: 0; border: 1px solid transparent; border-radius: 3px;
+}
+.wmp-real #cmd-view { width: 45px; justify-content: flex-start; gap: 0; }
+.wmp-real #cmd-view::before { margin-left: 6px; }
+.wmp-real #cmd-view svg.drop { margin-left: auto; margin-right: 0; }
+.wmp-real #cmd-help { width: 28px; background: var(--wmp-ico-help) center no-repeat; }
+.wmp-real #cmd-view:hover, .wmp-real #cmd-help:hover, .wmp-real #cmd-view.open, .wmp-real #cmd-help.open {
+  border-color: #a1a8af; border-top-color: #b1b1b2; border-bottom-color: #9fa7af;
+  box-shadow: inset 0 1px 0 #fdfeff, inset 1px 0 0 #dee2e7, inset -1px 0 0 #dee2e7, inset 0 -1px 0 #eef4fb;
+}
+.wmp-real #cmd-view:hover, .wmp-real #cmd-view.open {
+  background:
+    linear-gradient(to right, transparent 27px, #dee2e7 27px, #dee2e7 28px, #a1a8af 28px, #a1a8af 29px, #dfe4e9 29px, #dfe4e9 30px, transparent 30px),
+    var(--cmd-hover-fill);
+}
+.wmp-real #cmd-help:hover, .wmp-real #cmd-help.open { background: var(--wmp-ico-help) center no-repeat, var(--cmd-hover-fill); }
+
+/* Organize / Stream / Create playlist / Shuffle All get the same grey glass, measured from
+   WMP's hovered Organize: 28px tall, text 5px in, the arrow at the right edge, frames 13px
+   apart; side border #A3A9AF with a #F4F8FD inner line. No highlight for keyboard focus. */
+.wmp-real #cmdbar, .wmp-real #cmd-actions { gap: 12px; }
+.wmp-real .cmd-btn:not(.cmd-icon) {
+  box-sizing: border-box; height: 28px; padding: 0 5px 0 4px; gap: 0; white-space: nowrap;
+  border: 1px solid transparent; border-radius: 3px;
+}
+/* WMP's drop arrow: a sharp 7x4 #1E395B triangle, 10px after the text and 3px from the edge. */
+.wmp-real .cmd-btn:not(.cmd-icon):has(svg.drop) { padding-right: 3px; }
+.wmp-real .cmd-btn:not(.cmd-icon) svg.drop { display: none; }
+.wmp-real .cmd-btn:not(.cmd-icon):has(svg.drop)::after {
+  content: ""; flex: none; width: 7px; height: 4px; margin-left: 9px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges' fill='%231e395b'%3E%3Crect width='7' height='1'/%3E%3Crect x='1' y='1' width='5' height='1'/%3E%3Crect x='2' y='2' width='3' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3C/svg%3E") no-repeat;
+}
+.wmp-real .cmd-btn:focus { border-color: transparent; background: none; }
+/* Create playlist is a split button in WMP: its arrow sits 15px after the text. */
+.wmp-real #cmd-newpl::after { margin-left: 15px; }
+/* The glass is a layer under the text that fades in and out over 250ms, the hover
+   transition the Windows 7 theme gives toolbar buttons (Toolbar class, every state). */
+.wmp-real .cmd-btn:not(.cmd-icon) { position: relative; isolation: isolate; }
+.wmp-real .cmd-btn:not(.cmd-icon)::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1; pointer-events: none;
+  border: 1px solid #a3a9af; border-top-color: #b1b1b2; border-bottom-color: #9fa7af; border-radius: 3px;
+  box-shadow: inset 0 1px 0 #fdfeff, inset 1px 0 0 #f4f8fd, inset -1px 0 0 #f4f8fd, inset 0 -1px 0 #eef4fb;
+  background: var(--cmd-hover-fill);
+  opacity: 0; transition: opacity 250ms linear;
+}
+.wmp-real .cmd-btn:not(.cmd-icon):hover::before, .wmp-real .cmd-btn:not(.cmd-icon).open::before { opacity: 1; }
+.wmp-real .cmd-btn:not(.cmd-icon):hover, .wmp-real .cmd-btn:not(.cmd-icon).open { border-color: transparent; background: none; }
+
+/* The search box's drop arrow: a 14px section inside the box that turns into a blue
+   Windows 7 hover button. */
+.wmp-real .search-drop {
+  box-sizing: border-box; top: 1px; right: 1px; width: 16px; height: 20px; padding: 0;
+  border-left: 1px solid transparent; border-right: 1px solid transparent;
+}
+.wmp-real .search-drop:hover {
+  border-color: #3c7fb1; box-shadow: inset 0 0 0 1px #fafdfe;
+  background: linear-gradient(#eaf6fd, #d9f0fc 50%, #b9e3fb 50%, #a7d9f5);
+}
+
+/* Navigation pane: WMP's own icons, and highlights that hug the icon and label instead
+   of spanning the pane. */
+.wmp-real #sidebar svg.i use { display: none; }
+.wmp-real #sidebar svg.i { background-repeat: no-repeat; background-position: center; }
+.wmp-real .sb-account svg.i { background-image: var(--wmp-nav-root); }
+.wmp-real #sb-pls-head svg.i { background-image: var(--wmp-nav-playlists); }
+.wmp-real .sb-item.pl svg.i { background-image: var(--wmp-nav-playlist); }
+.wmp-real .sb-head[data-view-wmp] svg.i { background-image: var(--wmp-nav-music); }
+.wmp-real .sb-item[data-view="artists"] svg.i { background-image: var(--wmp-nav-artist); }
+.wmp-real .sb-item[data-view="albums"] svg.i { background-image: var(--wmp-nav-album); }
+.wmp-real .sb-item[data-view="genres"] svg.i { background-image: var(--wmp-nav-genre); }
+.wmp-real .sb-item[data-view="recent"] svg.i { background-image: var(--wmp-nav-recent); }
+.wmp-real .sb-account svg.i, .wmp-real .sb-head svg.i, .wmp-real .sb-item svg.i { width: 16px; height: 16px; }
+.theme-wmp .sb-account, .theme-wmp .sb-head, .theme-wmp .sb-item {
+  align-self: flex-start; max-width: calc(100% - 4px); padding-right: 4px;
+}
+.theme-wmp .sb-item, .theme-wmp .sb-item.pl { margin-left: 32px; padding-left: 6px; }
+.theme-wmp .sb-account, .theme-wmp .sb-head { margin-left: 14px; padding-left: 6px; }
+/* Measured from WMP: items in black, the library root in blue-grey; 2px icon-to-text gap
+   and 5px after the text inside the selection box. */
+.theme-wmp .sb-account, .theme-wmp .sb-head, .theme-wmp .sb-item { gap: 2px; padding-right: 5px; }
+.theme-wmp .sb-head, .theme-wmp .sb-item { color: #000; }
+.theme-wmp .sb-account { color: #4c607a; }
+.theme-wmp .sb-head.active, .theme-wmp .sb-item.active {
+  border-color: #83abdd; box-shadow: inset 0 1px 0 #f0f7ff, inset 0 -1px 0 #ddedff;
+  background: linear-gradient(#e9f3fe, #dbebfe 55%, #d7e9fe 70%, #cee4fe);
+}
+
+/* WMP's own library background, stretched over the library area as WMP does. */
+.wmp-real #main { background: var(--wmp-LIBRARY_BACKGROUND7_PNG) no-repeat; background-size: 100% 100%; }
+
+.wmp-real .tp-btn svg.i, .wmp-real .tp-toggle svg.i, .wmp-real .tp-mute svg.i,
+.wmp-real .nav-btn svg.i, .wmp-real #repeat-one { display: none; }
+.wmp-real .tp-btn, .wmp-real .tp-toggle, .wmp-real .tp-mute, .wmp-real .nav-btn {
+  border: 0; border-radius: 0; box-shadow: none; filter: none; padding: 0; margin: 0;
+  background-color: transparent; background-repeat: no-repeat; background-position: center;
+}
+
+/* The pill is WMP's own 558x68 image (2164) and every control sits where WMP puts it.
+   Measured in that image: body x 77-480 (vertical centre y 34), orb bump centred at
+   x 279, separator at x 163, volume groove x 399-464. */
+/* Bottom bar, measured from WMP: no border above it; a 4px recessed seek groove inset
+   14px from the sides (dark top edge, light inside, mid bottom edge); then a soft
+   #E9F1F9 -> #DFEAF7 gradient, with the pill centred 23px below the groove. 57px total. */
+.wmp-real #transport {
+  height: 57px; padding: 0 10px; align-items: flex-start; border-top: 0;
+  background: linear-gradient(#e7ebf4 0, #e7ebf4 1px, #e9f1f9 5px, #e7f0f9 16px, #e6eff9 22px, #e4eef8 30px, #e3edf8 40px, #e1ebf7 50px, #dfeaf7);
+}
+.wmp-real .tp-center { margin-top: -6px; }
+.wmp-real #lcd { align-self: center; }
+.wmp-real .lcd-seek {
+  top: 1px; left: 14px; right: 14px; height: 4px; box-sizing: border-box; border-radius: 2px;
+  border-top: 1px solid #9da1a6; border-bottom: 1px solid #bec3cb; background: #ebf2fa;
+}
+/* Played part, measured from WMP: three rows (#7FC9FA, #014CB6, #619FF2) under the groove's
+   top edge, covering its bottom edge. Handle: WMP's own 16x9 pill (2169, hover 2171),
+   3px above the played part. */
+.wmp-real .lcd-seek { border-bottom: 0; background: linear-gradient(#ebf2fa 0 2px, #bec3cb 2px 3px); }
+.wmp-real #seek {
+  height: 3px; border-radius: 0; box-shadow: none;
+  background: linear-gradient(#7fc9fa 0 1px, #014cb6 1px 2px, #619ff2 2px 3px) left top / var(--pct, 0%) 100% no-repeat;
+}
+.wmp-real #seek::-webkit-slider-thumb {
+  width: 16px; height: 9px; margin-top: -3px; border: 0; border-radius: 0; background: var(--wmp-2169) no-repeat;
+}
+.wmp-real #seek:hover::-webkit-slider-thumb, .wmp-real #seek:active::-webkit-slider-thumb { background-image: var(--wmp-2171); }
+.wmp-real .tp-npswitch {
+  display: block; position: absolute; right: 14px; top: 16px; width: 25px; height: 25px;
+  padding: 0; border: 0; --frame: none;
+  background: var(--wmp-4191) center no-repeat, var(--frame) center no-repeat;
+}
+.wmp-real .tp-npswitch:hover { --frame: var(--wmp-4725); }
+.wmp-real .tp-npswitch:active { --frame: var(--wmp-4724); }
+.wmp-real #lcd, .wmp-real .tp-search { flex: 1 1 0; width: auto; min-width: 0; }
+.wmp-real .tp-center {
+  position: relative; flex: none; width: 558px; height: 68px; padding: 0; gap: 0;
+  border: 0; border-radius: 0; box-shadow: none; background: var(--wmp-2164) no-repeat;
+}
+.wmp-real .tp-modes, .wmp-real .tp-buttons, .wmp-real .tp-volume { display: contents; }
+.wmp-real #btn-shuffle { position: absolute; left: 96px; top: 21px; }
+.wmp-real #btn-repeat { position: absolute; left: 128px; top: 21px; }
+.wmp-real .tp-stop { position: absolute; left: 171px; top: 21px; }
+.wmp-real .tp-mute { position: absolute; left: 362px; top: 21px; }
+.wmp-real #wmp-time {
+  display: block; position: absolute; left: 0; top: 26px; width: 70px; padding-right: 6px;
+  text-align: right; color: #1e395b; font-variant-numeric: tabular-nums;
+}
+
+/* Volume: our range input laid over the groove drawn in the pill, with WMP's knob. */
+.wmp-real #volume {
+  position: absolute; left: 399px; top: 25px; width: 66px; height: 17px; border-radius: 0;
+  background: linear-gradient(to right, #2f6fcc var(--pct, 0%), transparent var(--pct, 0%)) center / 100% 2px no-repeat;
+}
+.wmp-real #volume::-webkit-slider-thumb {
+  width: 12px; height: 17px; border: 0; border-radius: 0; box-shadow: none;
+  background: var(--wmp-2102) no-repeat;
+}
+.wmp-real #volume:hover::-webkit-slider-thumb { background-image: var(--wmp-2103); }
+.wmp-real #volume:active::-webkit-slider-thumb { background-image: var(--wmp-2104); }
+
+/* prev | Play orb | next: WMP's 182x51 capsule, glyphs on top. Idle 4156 (grey glass),
+   playing 4155 (light blue), pressed 4154; hovering does not change it, as in WMP.
+   Its first 36px are a stop slot, cropped off because our stop button sits there.
+   In the image: prev segment x 36-85, orb x 86-129 (centre 107.5, 25.5), next x 130-179.
+   Placed so the orb centre lands on the pill's bump (279, 34). */
+.wmp-real .tp-cluster {
+  position: absolute; left: 207px; top: 8px; width: 146px; height: 51px; margin: 0;
+  background: var(--wmp-4156) -36px 0 no-repeat;
+}
+.wmp-real .tp-center.active .tp-cluster { background-image: var(--wmp-4155); }
+.wmp-real .tp-cluster:active { background-image: var(--wmp-4154); }
+.wmp-real .tp-center.active #btn-prev { background-image: var(--wmp-4168); }
+.wmp-real .tp-center.active #btn-next { background-image: var(--wmp-4166); }
+.wmp-real .tp-center.active .tp-stop { --icon: var(--wmp-4179); }
+.wmp-real .tp-cluster .tp-btn:not(.tp-play) {
+  position: absolute; top: 13px; width: 53px; height: 25px; padding: 0;
+  border: 0; border-radius: 0; box-shadow: none; background-color: transparent;
+}
+.wmp-real #btn-prev { left: -2px; padding: 0; background-image: var(--wmp-4169); }
+.wmp-real #btn-next { left: 92px; padding: 0; background-image: var(--wmp-4167); }
+/* Play is a 52x52 box centred on the orb (image orb x 86-129, y 4-47, centre 107.5, 25.5).
+   Layers, bottom to top: the button's own background holds WMP's glow ring (4160, hover
+   only); ::before is a 44px circle exactly over the capsule's orb that swaps in the light
+   orb (4155) on hover or the dark one (4154) when pressed; ::after carries the glyph.
+   Every layer is fixed-size, so the orb never changes size. */
+.wmp-real .tp-btn.tp-play {
+  position: absolute; z-index: 1; left: 46px; top: 0; width: 52px; height: 52px; margin: 0;
+  border: 0; border-radius: 0; box-shadow: none; background: none;
+}
+.wmp-real .tp-btn.tp-play::before, .wmp-real .tp-btn.tp-play::after { content: ""; position: absolute; }
+.wmp-real .tp-btn.tp-play::before { left: 4px; top: 4px; width: 44px; height: 44px; border-radius: 50%; }
+.wmp-real .tp-btn.tp-play::after { inset: 0; background: var(--wmp-4162) center no-repeat; }
+.wmp-real .tp-btn.tp-play.is-playing::after { background-image: var(--wmp-4164); }
+.wmp-real .tp-btn.tp-play:hover { background: var(--wmp-4160) center no-repeat; }
+.wmp-real .tp-btn.tp-play:hover::before { background: var(--wmp-4155) -86px -4px no-repeat; }
+.wmp-real .tp-btn.tp-play:active::before { background: var(--wmp-4154) -86px -4px no-repeat; }
+
+/* Small 25x25 buttons: an icon (--icon) over WMP's glass frame (--frame), which appears
+   on hover (4725) and press (4724) while the icon itself stays the same, as in WMP. */
+.wmp-real .tp-stop, .wmp-real #btn-shuffle, .wmp-real #btn-repeat, .wmp-real .tp-mute {
+  --frame: none; width: 25px; height: 25px; background-image: var(--icon), var(--frame);
+}
+.wmp-real .tp-stop:hover, .wmp-real #btn-shuffle:hover, .wmp-real #btn-repeat:hover, .wmp-real .tp-mute:hover { --frame: var(--wmp-4725); }
+.wmp-real .tp-stop:active, .wmp-real #btn-shuffle:active, .wmp-real #btn-repeat:active, .wmp-real .tp-mute:active { --frame: var(--wmp-4724); }
+.wmp-real .tp-stop { --icon: var(--wmp-4180); }
+.wmp-real #btn-shuffle { --icon: var(--wmp-4175); }
+.wmp-real #btn-shuffle.on { --icon: var(--wmp-4174); }
+.wmp-real #btn-repeat { --icon: var(--wmp-4177); }
+.wmp-real #btn-repeat.on { --icon: var(--wmp-4176); }
+/* The speaker shows the volume level: muted, low, medium, high. */
+.wmp-real .tp-mute { --icon: var(--wmp-5247); }
+.wmp-real .tp-mute.lvl0 { --icon: var(--wmp-5244); }
+.wmp-real .tp-mute.lvl1 { --icon: var(--wmp-5245); }
+.wmp-real .tp-mute.lvl2 { --icon: var(--wmp-5246); }
+
+/* Breadcrumb arrows. */
+.wmp-real #breadcrumb::before, .wmp-real .bc-sep {
+  content: ""; display: inline-block; width: 9px; height: 9px; padding: 0; margin: 0 6px 0 0;
+  font-size: 0; background: var(--wmp-5235) no-repeat center;
+}
+.wmp-real .bc-sep { width: 15px; height: 19px; margin: 0 3px 0 0; }
+/* The arrow is this segment's background image, so the hover fill goes underneath it. */
+.wmp-real .bc-item.link:hover + .bc-sep {
+  background: var(--wmp-5235) no-repeat center, linear-gradient(#f4f6f9, #e6eaef 50%, #dde3ea);
+}
+.wmp-real .bc-item.link + .bc-sep:hover {
+  background: var(--wmp-5235) no-repeat center,
+    linear-gradient(#dbedfc, #f6f9fc 15%, #e4f5fc 30%, #d3effc 45%, #b8e7fb 60%, #a9e1f9);
+}
+.wmp-real .tp-toggle:hover, .wmp-real .tp-toggle.on, .wmp-real .tp-mute:hover,
+.wmp-real .tp-btn:hover { filter: none; }
+
+/* Back / forward: halves of one 54x27 image pair. */
+.wmp-real .nav-btn { width: 27px; height: 27px; background-image: var(--wmp-5350); }
+.wmp-real #btn-back { background-position: 0 0; }
+.wmp-real #btn-fwd { background-position: -27px 0; margin-left: 0; }
+.wmp-real .nav-btn:hover { background-image: var(--wmp-5352); }
+.wmp-real .nav-btn:active { background-image: var(--wmp-5351); }
+.wmp-real .nav-btn:disabled { background-image: var(--wmp-5353); }
+
+/* ---- sign-in dialog: Windows 7 style ---- */
+.theme-wmp .ov-box {
+  background: #fff; border: 1px solid #6d8fb5; border-radius: 6px;
+  box-shadow: 0 0 0 6px rgba(169, 199, 233, .7), 0 10px 30px rgba(0, 0, 0, .45);
+}
+.theme-wmp .ov-box h2 { font-weight: normal; color: #1e395b; }
+.theme-wmp #ov-signin {
+  padding: 4px 28px; border: 1px solid #3c7fb1; border-radius: 3px; color: #000;
+  background: linear-gradient(#eaf6fd, #bee6fd);
+}
+
+/* ---- Now Playing mode (WMP 12) ----
+   Everything here is measured from WMP 12's own Now Playing window (a 237x237 content
+   area). Idle it shows WMP's three shortcuts; playing, the artwork with the title under
+   it. Hovering shows the library button top right and WMP's dark control bar. */
+#nowplaying {
+  position: fixed; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 12px; overflow: hidden;
+  background: radial-gradient(ellipse 80% 42% at 50% 54%, #164165 0%, #0f2d4a 30%, #08182a 55%, #020406 85%, #010101 100%);
+}
+.np-menu { position: relative; top: -1px; display: flex; flex-direction: column; gap: 4px; }
+/* Items: 140x27, 31px apart, 13px text sitting 2px above centre; the icon at the item's
+   edge, the text 6px after it. */
+.np-item {
+  display: flex; align-items: center; gap: 6px; width: 140px; height: 27px; padding: 0 0 4px 1px;
+  border: 1px solid transparent; border-radius: 3px; background: none; color: #fff; font: inherit; font-size: 13px; text-align: left;
+}
+.np-item svg.i { flex: none; width: 12px; height: 12px; margin: 0 6px; }
+.np-item:hover:not(:disabled) { border-color: rgba(255, 255, 255, .4); background: rgba(80, 150, 220, .45); }
+.np-item:disabled { opacity: .4; }
+.np-show { display: none; flex-direction: column; align-items: center; gap: 8px; max-width: 90%; margin-bottom: 40px; }
+#nowplaying.has-item .np-menu { display: none; }
+#nowplaying.has-item .np-show { display: flex; }
+.np-cover { width: 50vmin; height: 50vmin; background: #0b1c2c; box-shadow: 0 4px 14px rgba(0, 0, 0, .6); }
+.np-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.np-caption { max-width: 100%; text-align: center; }
+#np-big-title, #np-big-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#np-big-sub { color: #9fb7cf; font-size: 11px; }
+
+/* Hover-only parts. */
+.np-back, .np-bar { opacity: 0; transition: opacity .15s; }
+#nowplaying:hover .np-back, #nowplaying:hover .np-bar, .np-bar:focus-within { opacity: 1; }
+.np-ctl {
+  position: absolute; display: flex; align-items: center; justify-content: center; width: 25px; height: 25px;
+  padding: 0; border: 0; border-radius: 0; background: none; color: #fff;
+}
+.np-ctl svg.i { width: 14px; height: 14px; }
+/* Library button (WMP's ModeSwitcher): 25x25, 6px from the top and 7px from the right. */
+.np-back { top: 6px; right: 7px; }
+
+/* The control bar: 236x58 along the bottom, centred. Positions are from its top edge. */
+.np-bar { position: absolute; left: 50%; bottom: 0; width: 236px; height: 58px; margin-left: -118px; }
+/* Seek groove x 10-225, 6px tall: #434450 top edge, dark inside, #4E4F54 bottom edge. */
+#np-seek {
+  -webkit-appearance: none; position: absolute; left: 10px; top: 0; width: 216px; height: 6px; margin: 0;
+  box-sizing: border-box; border: 1px solid #434450; border-bottom-color: #4e4f54; border-radius: 3px;
+  background:
+    linear-gradient(#7fc9fa 0 1px, #014cb6 1px 2px, #619ff2 2px 4px) left top / var(--pct, 0%) 100% no-repeat,
+    linear-gradient(#1b1d23 0 1px, #050910 1px 3px, #13141a 3px 4px);
+}
+#np-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 0; height: 4px; }
+/* WMP's TransportButtongroup: the 169x51 capsule at x 21, 7px down. Its buttons sit on the
+   regions of WMP's map (4204): stop x2-26, previous x33-80, play x79-120 (round, y4-45),
+   next x119-166, the rest y12-37. Hovering lights only that region of the hover image. */
+.np-capsule { position: absolute; left: 21px; top: 7px; width: 169px; height: 51px; }
+.np-stop { left: 2px; top: 12px; width: 25px; height: 26px; }
+.np-prev { left: 33px; top: 12px; width: 48px; height: 26px; }
+.np-next { left: 119px; top: 12px; width: 48px; height: 26px; }
+.np-ctl-play { left: 79px; top: 4px; width: 42px; height: 42px; border-radius: 50%; }
+.np-ctl-play svg.i { width: 18px; height: 18px; }
+/* Play glow (7805), 51x51 over the orb: in over 100ms, out over 200ms, as in WMP. */
+.np-glow { position: absolute; left: 74px; top: 0; width: 51px; height: 51px; opacity: 0; transition: opacity .2s linear; pointer-events: none; }
+.np-capsule:has(.np-ctl-play:hover) .np-glow { opacity: 1; transition-duration: .1s; }
+/* WMP's TransportMuteSplitgroup: 39x23 at x 191, 20px down; mute x0-25, pop-up arrow x26-38. */
+.np-volume { position: absolute; left: 191px; top: 20px; width: 39px; height: 23px; }
+.np-mute { left: 0; top: 0; width: 26px; height: 23px; }
+.np-volarrow { left: 26px; top: 0; width: 13px; height: 23px; }
+.np-volpop {
+  position: absolute; right: 4px; bottom: 40px; padding: 8px 10px; border: 1px solid #434450; border-radius: 3px;
+  background: rgba(5, 9, 16, .95);
+}
+.np-volpop input { width: 100px; }
+
+/* With WMP's own artwork. */
+.wmp-real #nowplaying { background: #000 var(--wmp-5321) center / cover no-repeat; }
+.wmp-real .np-item svg.i, .wmp-real .np-ctl svg.i { display: none; }
+.wmp-real .np-item::before { content: ""; position: relative; top: 1px; flex: none; width: 25px; height: 25px; background: center no-repeat; }
+.wmp-real .np-item[data-np="playall"]::before { background-image: var(--wmp-5335); }
+.wmp-real .np-item[data-np="library"]::before { background-image: var(--wmp-5333); }
+.wmp-real .np-item[data-np="previous"]::before { background-image: var(--wmp-5272); }
+/* Items are WMP buttons (5280 normal: empty, 5281 down, 5282 hover), 27px tall. On hover
+   the button starts at alpha 10/255 and fades to full over 330ms; leaving swaps back to
+   the empty image at once (PLAYER.WSZ: alphaBlend=g_genericExtraLow;
+   alphaBlendTo(g_genericFullAlpha,330)). The light top half is drawn 13px, the dark half 14px. */
+.wmp-real .np-item { position: relative; }
+.wmp-real .np-item:hover:not(:disabled) { border-color: transparent; background: none; }
+.wmp-real .np-item::after {
+  content: ""; position: absolute; inset: -1px; z-index: -1; pointer-events: none; display: none;
+  border-style: solid; border-color: transparent; border-width: 13px 3px 14px 3px;
+  border-image: var(--wmp-5282) 12 3 12 3 fill stretch;
+}
+.wmp-real .np-item:hover:not(:disabled)::after { display: block; animation: wmp-alpha-in 330ms linear; }
+.wmp-real .np-item:active:not(:disabled)::after { border-image-source: var(--wmp-5281); }
+@keyframes wmp-alpha-in { from { opacity: .039; } to { opacity: 1; } }
+/* ModeSwitcher: glyph 4190 over the 25x25 frames 4723 (normal, empty) / 4725 hover / 4724 down. */
+.wmp-real .np-back { background: var(--wmp-4190) center no-repeat; }
+.wmp-real .np-back:hover { background: var(--wmp-4190) center no-repeat, var(--wmp-4725) center no-repeat; }
+.wmp-real .np-back:active { background: var(--wmp-4190) center no-repeat, var(--wmp-4724) center no-repeat; }
+/* Capsule: normal 4200; the hovered region shows that part of 4202, pressed of 4201. Each
+   button's own background holds its glyph (top) over that slice. */
+.wmp-real .np-capsule { background: var(--wmp-4200) no-repeat; }
+.wmp-real .np-glow { background: var(--wmp-7805) no-repeat; }
+.wmp-real .np-stop { background: var(--glyph) -4px 0 no-repeat, var(--frame, none) -2px -12px no-repeat; --glyph: var(--wmp-34180); }
+.wmp-real .np-prev { background: var(--glyph) -4px 1px no-repeat, var(--frame, none) -33px -12px no-repeat; --glyph: var(--wmp-4208); }
+.wmp-real .np-next { background: var(--glyph) -2px 1px no-repeat, var(--frame, none) -119px -12px no-repeat; --glyph: var(--wmp-4206); }
+.wmp-real .np-ctl-play { background: var(--glyph) center no-repeat, var(--frame, none) -79px -4px no-repeat; --glyph: var(--wmp-4162); }
+.wmp-real .np-ctl-play.is-playing { --glyph: var(--wmp-4164); }
+.wmp-real #nowplaying.has-item .np-stop { --glyph: var(--wmp-34179); }
+.wmp-real #nowplaying.has-item .np-prev { --glyph: var(--wmp-4207); }
+.wmp-real #nowplaying.has-item .np-next { --glyph: var(--wmp-4205); }
+.wmp-real .np-capsule .np-ctl:hover { --frame: var(--wmp-4202); }
+.wmp-real .np-capsule .np-ctl:active { --frame: var(--wmp-4201); }
+/* Volume: 7790 normal (just the arrow), 7792 hover and 7791 down cover the whole split
+   button; the speaker glyph sits 1px up and left of it (35244-35247 by level). */
+.wmp-real .np-volume { background: var(--wmp-7790) no-repeat; }
+.wmp-real .np-volume:hover { background-image: var(--wmp-7792); }
+.wmp-real .np-volume:active { background-image: var(--wmp-7791); }
+.wmp-real .np-mute { background: var(--wmp-35247) -1px -1px no-repeat; }
+.wmp-real .np-mute.lvl0 { background-image: var(--wmp-35244); }
+.wmp-real .np-mute.lvl1 { background-image: var(--wmp-35245); }
+.wmp-real .np-mute.lvl2 { background-image: var(--wmp-35246); }
+.wmp-real #np-seek:hover::-webkit-slider-thumb {
+  width: 16px; height: 9px; margin-top: -2.5px; background: var(--wmp-2169) no-repeat;
+}

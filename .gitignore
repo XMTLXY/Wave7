@@ -1,0 +1,18 @@
+# Downloaded Electron (build.ps1 fetches it) and build output
+vendor/
+dist/
+release/
+
+# Compiled helpers (build.ps1 compiles native/*.cs)
+*.exe
+*.pdb
+
+# VMP signatures belong to the castLabs account that made them; never commit one
+*.sig
+
+# Python / editor clutter
+__pycache__/
+*.pyc
+.vscode/
+Thumbs.db
+desktop.ini
