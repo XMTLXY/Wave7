@@ -181,14 +181,15 @@ build.ps1                the build
 
 - **Vibecoded by:** [XMTLXY](https://github.com/XMTLXY)
 - **AI used:** [Claude Code](https://claude.com/claude-code) (Claude Opus 5.5)
-- **App engine:** [castLabs Electron](https://github.com/castlabs/electron-releases) 44 (MIT), which includes Chromium (BSD-style licence) and Widevine
+- **App engine:** [castLabs Electron for Content Security](https://github.com/castlabs/electron-releases) 44.11.6+wvcus (MIT), castLabs' port of [Electron](https://www.electronjs.org/) 44 with Widevine DRM; it includes Chromium 152 (BSD-style licence)
 - **DRM signing:** [castLabs EVS](https://github.com/castlabs/electron-releases/wiki/EVS) (free account)
 - **DRM Setup's Python:** [Python](https://www.python.org/) 3.8.10 (PSF licence) and [pip](https://pip.pypa.io/) (MIT)
 - **Installers and menus:** written for Wave7 in C# (.NET Framework)
 - **App and tray icons:** the Wave7 logo, by [XMTLXY](https://github.com/XMTLXY) (made with [Claude Code](https://claude.com/claude-code))
 - **Windows Media Player look:** Windows Media Player 12 and Windows Explorer artwork (© Microsoft), read from your own PC. None of it is included.
 - **Music:** the official Apple Music and Spotify web players. No music is included.
-- **Windows 7 helper:** [VxKex](https://github.com/i486/vxkex) (not included; you install it)
+- **Electron 44 port for Windows 7:** [Electron-for-windows-7](https://github.com/e3kskoy7wqk/Electron-for-windows-7) by e3kskoy7wqk
+- **Running Electron 44 on Windows 7:** [VxKex](https://github.com/i486/vxkex) by i486 (Windows 8 / 8.1: [VxKex-NEXT](https://github.com/YuZhouRen86/VxKex-NEXT)); not included, you install it
 
 ## Disclaimer
 
